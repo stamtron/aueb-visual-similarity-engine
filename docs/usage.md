@@ -104,7 +104,7 @@ notes = explain_results("query.jpg", results, "index.npz")  # one string per res
 | cluster store | `VSIM_HOME` | `~/.vsim` | where `preprocess` writes `datasets/<id>/` |
 | offline | `HF_HUB_OFFLINE=1` | unset | use cached weights only |
 | Gemini key | `GEMINI_API_KEY` (env or `.env`) | unset | required by the `llm` features only; copy `.env.example` to `.env` |
-| Gemini model | `GEMINI_MODEL` (env or `.env`) | `gemini-3.8-flash` | which Gemini model `vsim.llm` calls |
+| Gemini model | `GEMINI_MODEL` (env or `.env`) | `gemini-4-hydrogen` | which Gemini model `vsim.llm` calls |
 
 ## Experiments and figures
 

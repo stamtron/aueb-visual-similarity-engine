@@ -17,16 +17,16 @@ class FakeClient:
 
     def __init__(self, answer):
         self.calls = []
-        self.models = SimpleNamespace(generate_content=self._generate)
+        self.interactions = SimpleNamespace(create=self._create)
         self._answer = answer
 
-    def _generate(self, model, contents, config):
-        self.calls.append(SimpleNamespace(model=model, contents=contents, config=config))
-        return SimpleNamespace(text=json.dumps(self._answer(len(self.calls))))
+    def _create(self, **kwargs):
+        self.calls.append(SimpleNamespace(**kwargs))
+        return SimpleNamespace(output_text=json.dumps(self._answer(len(self.calls))))
 
 
-def _images(contents):
-    return [p for p in contents if not isinstance(p, str)]
+def _images(parts):
+    return [p for p in parts if p["type"] == "image"]
 
 
 def test_label_clusters_sends_typical_members_and_saves(dataset, monkeypatch):
@@ -40,10 +40,11 @@ def test_label_clusters_sends_typical_members_and_saves(dataset, monkeypatch):
     data = load_dataset(ds)
     assert len(fake.calls) == 3 == len(out)
     for row, call in zip(out, fake.calls):
-        assert len(_images(call.contents)) == len(row["sample_ids"]) <= 4
+        assert len(_images(call.input)) == len(row["sample_ids"]) <= 4
         members = {str(i) for i in data["ids"][data["assign"] == row["cluster"]]}
         assert set(row["sample_ids"]) <= members  # only images from that cluster
-        assert call.config.response_mime_type == "application/json"
+        assert call.response_format["mime_type"] == "application/json"
+        assert call.timeout == llm.TIMEOUT_S
     saved = json.loads((data["dir"] / "llm_labels.json").read_text())
     assert [c["llm_name"] for c in saved["clusters"]] == ["group 1", "group 2", "group 3"]
     assert (data["dir"] / "clusters.npz").is_file()  # the CLIP labels are untouched
@@ -60,7 +61,7 @@ def test_explain_results_keeps_result_order(dataset, tmp_path, monkeypatch):
     notes = llm.explain_results(str(dataset / "1.jpg"), results, idx)
 
     assert notes == ["a", "(no explanation returned)", "c"]
-    assert len(_images(fake.calls[0].contents)) == 4  # the query plus 3 results, one request
+    assert len(_images(fake.calls[0].input)) == 4  # the query plus 3 results, one request
 
 
 def test_missing_key_is_a_clear_error(monkeypatch, tmp_path):
@@ -80,19 +81,33 @@ def test_client_has_a_timeout_and_few_retries(monkeypatch):
 
 
 def test_failed_call_is_a_clear_error(dataset, monkeypatch):
-    def boom(model, contents, config):
+    def boom(**kwargs):
         raise TimeoutError("read timed out")
 
     monkeypatch.setattr(llm, "_client",
-                        lambda: SimpleNamespace(models=SimpleNamespace(generate_content=boom)))
+                        lambda: SimpleNamespace(interactions=SimpleNamespace(create=boom)))
     ds = preprocess(dataset, k=3)
     with pytest.raises(llm.LLMUnavailable, match="TimeoutError"):
         llm.label_clusters(ds, n_per_cluster=2)
 
 
-def test_available_models_keeps_only_generate_content(monkeypatch):
-    models = [SimpleNamespace(name="models/gemini-x-flash", supported_actions=["generateContent"]),
-              SimpleNamespace(name="models/text-embedding-9", supported_actions=["embedContent"])]
+def test_available_models_lists_gemini_models(monkeypatch):
+    models = [SimpleNamespace(name="models/gemini-x-flash"),
+              SimpleNamespace(name="models/text-embedding-9")]
     fake = SimpleNamespace(models=SimpleNamespace(list=lambda: iter(models)))
     monkeypatch.setattr(llm, "_client", lambda: fake)
     assert llm.available_models() == ["gemini-x-flash"]
+
+
+def test_request_shape_for_the_interactions_api(dataset, monkeypatch):
+    """Text and images go in order as typed parts; the reply is constrained by a JSON schema."""
+    ds = preprocess(dataset, k=3)
+    fake = FakeClient(lambda n: {"name": "x", "attributes": [], "confidence": "low"})
+    monkeypatch.setattr(llm, "_client", lambda: fake)
+    llm.label_clusters(ds, n_per_cluster=2, model="gemini-test")
+    call = fake.calls[0]
+    assert call.model == "gemini-test"
+    assert call.input[0]["type"] == "text"
+    assert {p["mime_type"] for p in _images(call.input)} == {"image/jpeg"}
+    assert call.response_format == {"type": "text", "mime_type": "application/json",
+                                    "schema": llm.CLUSTER_SCHEMA}

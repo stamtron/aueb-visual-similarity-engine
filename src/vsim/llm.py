@@ -17,13 +17,15 @@ Why it is optional and kept apart from the core:
 
 Setup: `uv sync --extra llm`, then copy `.env.example` to `.env` and paste a key from
 Google AI Studio. The key is read from `GEMINI_API_KEY` (environment or `.env`); the model
-from `GEMINI_MODEL`, default `DEFAULT_MODEL`. Images go through `images.load_image` like
+from `GEMINI_MODEL`, default `DEFAULT_MODEL`. Requests use Google's Interactions API
+(`client.interactions.create`), the one AI Studio recommends for new code. Images go through `images.load_image` like
 everything else, then are downscaled: the model does not need full resolution and smaller
 uploads are faster and cheaper.
 """
 
 from __future__ import annotations
 
+import base64
 import io
 import json
 import os
@@ -35,7 +37,7 @@ import numpy as np
 from .clustering import load_dataset
 from .images import list_images, load_image
 
-DEFAULT_MODEL = "gemini-3.8-flash"
+DEFAULT_MODEL = "gemini-4-hydrogen"
 MAX_SIDE = 512  # pixels; enough for a model to see garment, colour and pattern
 N_PER_CLUSTER = 5  # enough to get an idea of a cluster; we never send all members
 TIMEOUT_S = 90  # per request; the SDK default is no timeout at all
@@ -110,24 +112,24 @@ def _model(model: str | None) -> str:
     return model or os.environ.get("GEMINI_MODEL") or DEFAULT_MODEL
 
 
-def _image_part(source):
-    """Decode through the shared loader, downscale, and wrap as an inline JPEG part."""
-    from google.genai import types
-
+def _image_part(source) -> dict:
+    """Decode through the shared loader, downscale, and wrap as an inline base64 JPEG."""
     im = load_image(source)
     im.thumbnail((MAX_SIDE, MAX_SIDE))
     buf = io.BytesIO()
     im.save(buf, format="JPEG", quality=85)
-    return types.Part.from_bytes(data=buf.getvalue(), mime_type="image/jpeg")
+    return {"type": "image", "data": base64.b64encode(buf.getvalue()).decode("ascii"),
+            "mime_type": "image/jpeg"}
 
 
 def _ask_json(client, model: str, contents: list, schema: dict) -> dict:
-    from google.genai import types
-
-    config = types.GenerateContentConfig(response_mime_type="application/json",
-                                         response_json_schema=schema, temperature=0)
+    """One request with text and images in order; the reply must match `schema`."""
+    parts = [{"type": "text", "text": c} if isinstance(c, str) else c for c in contents]
     try:
-        resp = client.models.generate_content(model=model, contents=contents, config=config)
+        resp = client.interactions.create(
+            model=model, input=parts, generation_config={"temperature": 0},
+            response_format={"type": "text", "mime_type": "application/json", "schema": schema},
+            timeout=TIMEOUT_S)
     except Exception as e:  # network, quota (429), unknown model (404), timeout, ...
         msg = str(e)
         hint = ""
@@ -137,19 +139,19 @@ def _ask_json(client, model: str, contents: list, schema: dict) -> dict:
             hint += ("\nTo use another model: `vsim llm-models` lists the ones your key can "
                      "call; put one in .env as GEMINI_MODEL=...")
         raise LLMUnavailable(f"Gemini call failed ({model}): {type(e).__name__}: {e}{hint}") from e
-    return json.loads(resp.text)
+    return json.loads(resp.output_text)
 
 
 def available_models() -> list[str]:
-    """Models this API key can call with generate_content. Model names change often, and
-    Google retires old ones for new keys, so ask the API instead of hardcoding a list."""
+    """Gemini models this API key can see. Model names change often, and Google retires old
+    ones for new keys, so ask the API instead of hardcoding a list."""
     client = _client()
     try:
         models = list(client.models.list())
     except Exception as e:
         raise LLMUnavailable(f"Could not list models: {type(e).__name__}: {e}") from e
-    return sorted(m.name.removeprefix("models/") for m in models
-                  if "generateContent" in (getattr(m, "supported_actions", None) or []))
+    names = (m.name.removeprefix("models/") for m in models)
+    return sorted(n for n in names if n.startswith("gemini"))
 
 
 def label_clusters(dataset_id: str, n_per_cluster: int = N_PER_CLUSTER,
