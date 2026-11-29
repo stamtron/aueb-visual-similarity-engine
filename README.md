@@ -105,7 +105,9 @@ cluster mean), never the whole cluster: one request per cluster, so 9 clusters m
 out after 90 s, and an error (no quota, unknown model) is printed instead of hanging.
 The answers are saved to `llm_labels.json` in the dataset folder.
 `search --llm` sends the query and its K results in a single request. The model is
-`gemini-3.8-flash` by default; set `GEMINI_MODEL` in `.env` to change it.
+`gemini-3.8-flash` by default; set `GEMINI_MODEL` in `.env` to change it. Model names
+change often: `uv run vsim llm-models` lists the ones your key can call. An error 503 means
+the model is busy, so try again in a minute.
 
 ## What it does
 

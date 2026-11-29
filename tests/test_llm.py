@@ -88,3 +88,11 @@ def test_failed_call_is_a_clear_error(dataset, monkeypatch):
     ds = preprocess(dataset, k=3)
     with pytest.raises(llm.LLMUnavailable, match="TimeoutError"):
         llm.label_clusters(ds, n_per_cluster=2)
+
+
+def test_available_models_keeps_only_generate_content(monkeypatch):
+    models = [SimpleNamespace(name="models/gemini-x-flash", supported_actions=["generateContent"]),
+              SimpleNamespace(name="models/text-embedding-9", supported_actions=["embedContent"])]
+    fake = SimpleNamespace(models=SimpleNamespace(list=lambda: iter(models)))
+    monkeypatch.setattr(llm, "_client", lambda: fake)
+    assert llm.available_models() == ["gemini-x-flash"]

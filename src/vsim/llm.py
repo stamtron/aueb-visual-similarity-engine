@@ -129,13 +129,27 @@ def _ask_json(client, model: str, contents: list, schema: dict) -> dict:
     try:
         resp = client.models.generate_content(model=model, contents=contents, config=config)
     except Exception as e:  # network, quota (429), unknown model (404), timeout, ...
+        msg = str(e)
         hint = ""
-        if any(code in str(e) for code in ("503", "429", "404")):
-            hint = ("\nTry again later, or set another model in .env, e.g. "
-                    "GEMINI_MODEL=gemini-2.5-flash")
-        raise LLMUnavailable(
-            f"Gemini call failed ({model}): {type(e).__name__}: {e}{hint}") from e
+        if "503" in msg or "429" in msg:
+            hint = "\nThe model is busy or you hit the rate limit: wait a minute and try again."
+        if "503" in msg or "404" in msg:
+            hint += ("\nTo use another model: `vsim llm-models` lists the ones your key can "
+                     "call; put one in .env as GEMINI_MODEL=...")
+        raise LLMUnavailable(f"Gemini call failed ({model}): {type(e).__name__}: {e}{hint}") from e
     return json.loads(resp.text)
+
+
+def available_models() -> list[str]:
+    """Models this API key can call with generate_content. Model names change often, and
+    Google retires old ones for new keys, so ask the API instead of hardcoding a list."""
+    client = _client()
+    try:
+        models = list(client.models.list())
+    except Exception as e:
+        raise LLMUnavailable(f"Could not list models: {type(e).__name__}: {e}") from e
+    return sorted(m.name.removeprefix("models/") for m in models
+                  if "generateContent" in (getattr(m, "supported_actions", None) or []))
 
 
 def label_clusters(dataset_id: str, n_per_cluster: int = N_PER_CLUSTER,

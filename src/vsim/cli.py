@@ -1,4 +1,4 @@
-"""Command line: `vsim index|search|cluster|assign|clusters|llm-labels`."""
+"""Command line: `vsim index|search|cluster|assign|clusters|llm-labels|llm-models`."""
 
 from __future__ import annotations
 
@@ -50,6 +50,8 @@ def main(argv: list[str] | None = None) -> int:
     sp.add_argument("dataset_id")
     sp.add_argument("-n", type=int, default=5, help="images sent per cluster (a sample, not all)")
 
+    sub.add_parser("llm-models", help="list the Gemini models your GEMINI_API_KEY can call")
+
     a = p.parse_args(argv)
     logging.basicConfig(level=logging.INFO if a.verbose else logging.WARNING,
                         format="%(levelname)s %(name)s: %(message)s")
@@ -90,6 +92,9 @@ def main(argv: list[str] | None = None) -> int:
             for c in label_clusters(a.dataset_id, a.n):
                 print(f"[{c['cluster']}] {c['llm_name']}  ({c['confidence']} confidence; "
                       f"CLIP: {c['clip_label']})  {', '.join(c['attributes'])}")
+        elif a.cmd == "llm-models":
+            from .llm import available_models
+            print("\n".join(available_models()))
     except (ValueError, KeyError, FileNotFoundError, RuntimeError) as e:
         print(f"error: {e}", file=sys.stderr)
         return 2
