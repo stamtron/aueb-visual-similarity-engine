@@ -40,9 +40,17 @@ The reference dataset is a 1,000-image sample of the
 [H&M catalogue on Kaggle](https://www.kaggle.com/competitions/h-and-m-personalized-fashion-recommendations):
 20 product types × 50 products. It needs a free Kaggle account.
 
-1. **Kaggle API token.** On kaggle.com: *Settings → API → Create New Token*. Save the token
-   (it starts with `KGAT_`) as `~/.kaggle/access_token`; on Windows,
-   `%USERPROFILE%\.kaggle\access_token`. A token is a password: never commit it.
+1. **Kaggle API token.** On kaggle.com: *Settings → API → Create New Token* and copy the
+   token (it starts with `KGAT_`). The simplest way to use it is to export it in the terminal
+   you will run the download from:
+
+   ```bash
+   export KAGGLE_API_TOKEN=KGAT_...your token...      # Windows PowerShell: $env:KAGGLE_API_TOKEN="KGAT_..."
+   ```
+
+   This lasts until you close that terminal. To keep it, save the token as
+   `~/.kaggle/access_token` instead (Windows: `%USERPROFILE%\.kaggle\access_token`).
+   A token is a password: never commit it.
 2. **Accept the competition rules** once, in the browser:
    <https://www.kaggle.com/competitions/h-and-m-personalized-fashion-recommendations/rules>.
    Without this, every download fails with `403 Forbidden`.
@@ -134,7 +142,8 @@ uv sync --extra data --extra llm
 # 2. check the install (~2 s, no downloads)
 uv run pytest -q
 
-# 3. get the images (needs the Kaggle token and the accepted rules from section 2)
+# 3. get the images (needs the accepted rules from section 2); paste your own Kaggle token
+export KAGGLE_API_TOKEN=KGAT_...your token...
 uv run python scripts/download_hm.py
 
 # 4. pick a query image: any file name it prints works below

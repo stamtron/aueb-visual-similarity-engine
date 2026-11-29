@@ -62,7 +62,20 @@ Every command below is the same on macOS, Linux and Windows (PowerShell), except
 saving the token in step 1.
 
 1. **Kaggle API token.** On kaggle.com, go to *Settings → API → Create New Token* and
-   copy the token (it starts with `KGAT_`). Save it where the `kaggle` tool looks for it:
+   copy the token (it starts with `KGAT_`).
+
+   Quickest: export it in the terminal you will run the download from. It lasts until you
+   close that terminal.
+
+   ```bash
+   export KAGGLE_API_TOKEN=KGAT_...your token...       # macOS / Linux
+   ```
+
+   ```powershell
+   $env:KAGGLE_API_TOKEN = "KGAT_...your token..."     # Windows PowerShell
+   ```
+
+   To keep it across terminals, save it where the `kaggle` tool looks for it instead:
 
    macOS / Linux:
 

@@ -104,7 +104,7 @@ def unpack(folder: Path, name: str, dest: Path) -> None:
 
 
 class KaggleSource:
-    """Fetch single files with the Kaggle API (needs ~/.kaggle/kaggle.json or env vars)."""
+    """Fetch single files with the Kaggle API (token in KAGGLE_API_TOKEN or ~/.kaggle/)."""
 
     def __init__(self) -> None:
         try:
