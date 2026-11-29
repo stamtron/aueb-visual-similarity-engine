@@ -99,6 +99,9 @@ These paths are gitignored. Keep it that way:
 - `assignments/`, `Data Science Challenge*.pdf`, `lecture/assets/`: private
   take-home material and figures derived from a non-public dataset
 
+Single exception: `slides/figures/hm_611584005.jpg`, one downscaled H&M photo the maintainer
+chose to show in deck 2. Do not add more.
+
 The repo is **public**. Before committing, check `git status` for images, PDFs, tokens or
 anything from the folders above. Never paste the content of private briefs into code,
 docs or commit messages.
