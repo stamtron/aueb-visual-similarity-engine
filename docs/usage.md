@@ -24,6 +24,7 @@ The extras:
 | `ocr` | EasyOCR, OpenCV | `--text-mask` |
 | `eval` | imagehash, matplotlib | `experiments/` |
 | `data` | pyarrow, kaggle | `scripts/download_*.py` |
+| `llm` | google-genai, python-dotenv | `vsim llm-labels`, `vsim search --llm` (Gemini; needs an API key) |
 
 Without uv:
 
@@ -54,6 +55,10 @@ vsim search <path-or-url> -k 5 --index index.npz
 vsim cluster data/images [--k 6] [--model ...] [--text-mask]   # prints a dataset id, e.g. ds_3f2a...
 vsim clusters ds_3f2a...                                         # labels, sizes, example members, K table
 vsim assign <path-or-url> ds_3f2a... [--dry-run]                 # prints a label, or "outlier"
+
+# --- optional: Gemini (needs the llm extra and GEMINI_API_KEY in .env) ---
+vsim llm-labels ds_3f2a... [-n 8]                    # an LLM name per cluster, saved to llm_labels.json
+vsim search <path-or-url> -k 5 --index index.npz --llm   # adds one Gemini sentence per result
 ```
 
 What to expect:
@@ -79,6 +84,13 @@ for r in search("query.jpg", k=5, index_path="index.npz"):  # a path or an https
 ds = preprocess("data/images")                   # -> "ds_..."
 a = assign("query.jpg", ds)                      # -> Assignment
 print(a.label, a.is_outlier, a.similarity, a.threshold, a.nearest_ids)
+
+# optional: Gemini (llm extra + GEMINI_API_KEY)
+from vsim.llm import label_clusters, explain_results
+for row in label_clusters(ds):                  # list of dicts, also saved to llm_labels.json
+    print(row["cluster"], row["llm_name"], "| CLIP:", row["clip_label"])
+results = search("query.jpg", k=5, index_path="index.npz")
+notes = explain_results("query.jpg", results, "index.npz")  # one string per result, same order
 ```
 
 ## Configuration
@@ -90,6 +102,8 @@ print(a.label, a.is_outlier, a.similarity, a.threshold, a.nearest_ids)
 | device | `VSIM_DEVICE` | `cpu` | e.g. `cuda`, `mps` |
 | cluster store | `VSIM_HOME` | `~/.vsim` | where `preprocess` writes `datasets/<id>/` |
 | offline | `HF_HUB_OFFLINE=1` | unset | use cached weights only |
+| Gemini key | `GEMINI_API_KEY` (env or `.env`) | unset | required by the `llm` features only; copy `.env.example` to `.env` |
+| Gemini model | `GEMINI_MODEL` (env or `.env`) | `gemini-3.8-flash` | which Gemini model `vsim.llm` calls |
 
 ## Experiments and figures
 

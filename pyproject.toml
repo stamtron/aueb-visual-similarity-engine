@@ -23,6 +23,10 @@ eval = ["imagehash>=4.3", "matplotlib>=3.8"]
 # pyarrow reads the Hugging Face parquet files in scripts/download_fashion.py;
 # kaggle fetches single H&M images in scripts/download_hm.py (the full archive is ~29 GB)
 data = ["pyarrow>=15", "kaggle>=1.6", "six"]  # kaggle 2.x imports six without declaring it
+llm = [
+    "google-genai>=1.0",
+    "python-dotenv>=1.0",
+]
 
 [project.scripts]
 vsim = "vsim.cli:main"
@@ -46,3 +50,7 @@ line-length = 100
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[[tool.uv.index]]
+url = "https://pypi.apple.com/simple"
+default = true

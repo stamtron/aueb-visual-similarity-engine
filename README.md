@@ -74,6 +74,36 @@ uv run vsim assign path/to/new.jpg ds_...
 
 The full CLI, the Python API and the settings are in [docs/usage.md](docs/usage.md).
 
+## 4. Optional: ask Gemini (an LLM) to name clusters and explain results
+
+The engine names clusters and explains results with a fixed list of CLIP tags: free,
+local and instant. A vision-language model such as Gemini can do the same in free text,
+with no fixed list. It is slower, needs the internet, costs money per image (Google AI
+Studio has a free tier) and can be confidently wrong, so it is an add-on and never
+replaces the CLIP output.
+
+1. **Get a key:** sign in at <https://aistudio.google.com/apikey> and click *Create API key*.
+2. **Put it in `.env`.** Never put it in code:
+
+   ```bash
+   uv sync --extra llm         # installs google-genai and python-dotenv
+   cp .env.example .env        # Windows: copy .env.example .env
+   # open .env and paste your key after GEMINI_API_KEY=
+   ```
+
+   `.env` is gitignored, so the key stays on your machine. Treat it like a password.
+3. **Use it:**
+
+   ```bash
+   uv run vsim llm-labels ds_...                                  # one name per cluster, next to the CLIP name
+   uv run vsim search path/to/query.jpg -k 5 --index index.npz --llm   # plus one Gemini sentence per result
+   ```
+
+`llm-labels` sends the 8 most typical images of each cluster (the ones closest to the
+cluster mean) and saves the answers to `llm_labels.json` in the dataset folder.
+`search --llm` sends the query and its K results in a single request. The model is
+`gemini-3.8-flash` by default; set `GEMINI_MODEL` in `.env` to change it.
+
 ## What it does
 
 **🔎 Search.** Query with any image (a path or a URL) and get the most similar images,
@@ -161,7 +191,7 @@ How we evaluate, with and without labels, and what we found:
 | [data.md](docs/data.md) | getting the H&M sample (or a no-account alternative) |
 | [architecture.md](docs/architecture.md) | modules, on-disk formats, repo layout |
 | [search.md](docs/search.md) | retrieval, the [0, 1] score, explanations, outliers |
-| [clustering.md](docs/clustering.md) | choosing K, naming clusters, assignment |
+| [clustering.md](docs/clustering.md) | choosing K, naming clusters (CLIP tags or Gemini), assignment |
 | [evaluation.md](docs/evaluation.md) | evaluating without labels, and with them |
 | [decisions.md](docs/decisions.md) | trade-offs, known limitations, what we would do next |
 | [AGENTS.md](AGENTS.md) | contributing: conventions and the invariants the code relies on |

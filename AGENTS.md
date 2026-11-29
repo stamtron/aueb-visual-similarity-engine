@@ -45,6 +45,7 @@ uv run python experiments/figures.py data/images --dataset <ds_id>
 | `src/vsim/search.py` | `Index` (.npz), `build_index`, `search`, `rank` |
 | `src/vsim/clustering.py` | `choose_k`, `make_labels`, `preprocess`, `assign` |
 | `src/vsim/textmask.py` | optional EasyOCR + inpainting (lazy import, `ocr` extra) |
+| `src/vsim/llm.py` | optional Gemini cluster names and result explanations (lazy import, `llm` extra; key in `.env`, template in `.env.example`) |
 | `scripts/` | data download, kept out of the package |
 | `experiments/` | evaluation and figures; `results/*.json` is committed |
 | `tests/` | pytest; `conftest.py` swaps in a fake embedder |
@@ -67,7 +68,7 @@ uv run python experiments/figures.py data/images --dataset <ds_id>
    old indexes fail loudly (see the `tag_names` check in `_load_cached`).
 7. **`assign` is idempotent.** The same image bytes must give the same answer with no
    new write. Additions are appended to `additions.jsonl`.
-8. **Heavy deps are lazy.** `easyocr`, `cv2`, `imagehash` and `matplotlib` are imported
+8. **Heavy deps are lazy.** `easyocr`, `cv2`, `imagehash`, `matplotlib`, `google-genai` and `dotenv` are imported
    only where they are used, so the core install stays small.
 
 ## Testing conventions

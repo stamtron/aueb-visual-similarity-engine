@@ -56,6 +56,12 @@ The labels need no human input. They come from the zero-shot tags in
 Example: `runway show: dress & handbag`. The labels are a starting point for a human
 curator, not ground truth.
 
+**Optional, open vocabulary:** `vsim llm-labels ds_...` sends each cluster's 8 most typical
+members (closest to the cluster mean) to Gemini and asks for a name and shared attributes.
+It can find words the fixed tag list lacks, but it costs money, needs the network and can be
+wrong. Its names go to `llm_labels.json` next to the dataset; `clusters.npz` and `assign`
+never use them. Setup is in [usage.md](usage.md).
+
 ## 3. Assigning a new image
 
 1. **Already known?** The sha256 of the image bytes is compared against the original

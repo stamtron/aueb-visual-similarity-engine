@@ -1,4 +1,4 @@
-"""Command line: `vsim index|search|cluster|assign|clusters`."""
+"""Command line: `vsim index|search|cluster|assign|clusters|llm-labels`."""
 
 from __future__ import annotations
 
@@ -30,6 +30,8 @@ def main(argv: list[str] | None = None) -> int:
     sp.add_argument("url")
     sp.add_argument("-k", type=int, default=5)
     sp.add_argument("--index", default="index.npz")
+    sp.add_argument("--llm", action="store_true",
+                    help="also ask Gemini to explain each result (needs GEMINI_API_KEY)")
 
     sp = sub.add_parser("cluster", help="cluster a folder, print the dataset id")
     sp.add_argument("folder")
@@ -44,6 +46,10 @@ def main(argv: list[str] | None = None) -> int:
     sp = sub.add_parser("clusters", help="show the clusters of a dataset id")
     sp.add_argument("dataset_id")
 
+    sp = sub.add_parser("llm-labels", help="name each cluster with Gemini (needs GEMINI_API_KEY)")
+    sp.add_argument("dataset_id")
+    sp.add_argument("-n", type=int, default=8, help="images sent per cluster")
+
     a = p.parse_args(argv)
     logging.basicConfig(level=logging.INFO if a.verbose else logging.WARNING,
                         format="%(levelname)s %(name)s: %(message)s")
@@ -53,8 +59,15 @@ def main(argv: list[str] | None = None) -> int:
             print(build_index(a.folder, a.out, a.model, a.text_mask))
         elif a.cmd == "search":
             from .search import search
-            for r in search(a.url, a.k, a.index):
+            results = search(a.url, a.k, a.index)
+            notes = [""] * len(results)
+            if a.llm:
+                from .llm import explain_results
+                notes = explain_results(a.url, results, a.index)
+            for r, note in zip(results, notes):
                 print(f"{r.id!s:>6}  {r.score:.3f}  {r.explanation}")
+                if note:
+                    print(f"{'':>6}  gemini: {note}")
         elif a.cmd == "cluster":
             from .clustering import preprocess
             print(preprocess(a.folder, a.model, a.text_mask, k=a.k))
@@ -72,7 +85,12 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"[{c['cluster']}] {c['label']}  (n={c['size']})  e.g. {c['members'][:8]}")
             if s["k_selection"]:
                 print("\nK selection:", json.dumps(s["k_selection"]))
-    except (ValueError, KeyError, FileNotFoundError) as e:
+        elif a.cmd == "llm-labels":
+            from .llm import label_clusters
+            for c in label_clusters(a.dataset_id, a.n):
+                print(f"[{c['cluster']}] {c['llm_name']}  ({c['confidence']} confidence; "
+                      f"CLIP: {c['clip_label']})  {', '.join(c['attributes'])}")
+    except (ValueError, KeyError, FileNotFoundError, RuntimeError) as e:
         print(f"error: {e}", file=sys.stderr)
         return 2
     return 0
