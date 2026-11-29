@@ -1,9 +1,8 @@
-"""The notebooks in notebooks/ are committed without outputs.
+"""The notebooks in notebooks/ are committed with their outputs, so they read well on GitHub.
 
-Why a test: an executed notebook embeds every figure as a PNG, and these figures show dataset
-photos. The repo is public, so a notebook saved after running it must fail here, not get
-pushed. We also check that every code cell at least compiles; running them needs the real
-images and model weights, which tests never touch.
+Running them needs the real images and model weights, which tests never touch. So we check
+what we can without them: every code cell compiles, and no saved output is an error, which
+would mean someone committed a notebook that crashed halfway.
 """
 
 from __future__ import annotations
@@ -21,11 +20,11 @@ def test_there_are_notebooks():
 
 
 @pytest.mark.parametrize("path", NOTEBOOKS, ids=lambda p: p.name)
-def test_notebook_has_no_outputs_and_compiles(path):
+def test_notebook_compiles_and_has_no_saved_errors(path):
     nb = json.loads(path.read_text())
     code = [c for c in nb["cells"] if c["cell_type"] == "code"]
     assert code, "a notebook with no code"
     for i, cell in enumerate(code):
-        assert cell.get("outputs") == [], f"cell {i} has outputs: clear them before committing"
-        assert cell.get("execution_count") is None, f"cell {i} has an execution count"
         compile("".join(cell["source"]), f"{path.name}[{i}]", "exec")
+        errors = [o for o in cell.get("outputs", []) if o.get("output_type") == "error"]
+        assert not errors, f"cell {i} saved an error: {errors[0].get('ename')}"

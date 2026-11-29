@@ -48,7 +48,7 @@ uv run python experiments/figures.py data/images --dataset <ds_id>
 | `src/vsim/llm.py` | optional Gemini cluster names and result explanations (lazy import, `llm` extra; key in `.env`, template in `.env.example`) |
 | `scripts/` | data download, kept out of the package |
 | `experiments/` | evaluation and figures; `results/*.json` is committed |
-| `notebooks/` | data, query and cluster visualisations; committed **without outputs** (they would embed dataset photos), enforced by `tests/test_notebooks.py` |
+| `notebooks/` | data, query and cluster visualisations; committed **with outputs** so they render on GitHub |
 | `tests/` | pytest; `conftest.py` swaps in a fake embedder |
 
 ## Invariants: do not break these
@@ -97,13 +97,17 @@ These paths are gitignored. Keep it that way:
 
 - `data/` (raw parquet files, images, `labels.csv`)
 - `experiments/cache/`, `*.npz`
-- notebook outputs: clear them before committing (`notebooks/*.ipynb` show dataset photos)
 - `.env`, `kaggle.json`
 - `assignments/`, `Data Science Challenge*.pdf`, `lecture/assets/`: private
   take-home material and figures derived from a non-public dataset
 
-Single exception: `slides/figures/hm_611584005.jpg`, one downscaled H&M photo the maintainer
-chose to show in deck 2. Do not add more.
+Exceptions, both chosen by the maintainer because H&M Personalized Fashion Recommendations
+is a public Kaggle dataset:
+
+- `slides/figures/hm_611584005.jpg`, one downscaled H&M photo shown in deck 2;
+- the outputs of `notebooks/*.ipynb`, whose figures show H&M photos.
+
+Do not add H&M images anywhere else, and never commit `data/` itself.
 
 The repo is **public**. Before committing, check `git status` for images, PDFs, tokens or
 anything from the folders above. Never paste the content of private briefs into code,

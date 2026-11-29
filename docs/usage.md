@@ -142,9 +142,9 @@ uv run jupyter lab notebooks/
   curve, an outlier query, the K selection, a mosaic per cluster, a t-SNE map, clusters vs
   product labels, and `assign`. It builds `index.npz` and the clustering if they are missing.
 
-Each notebook has a settings cell at the top (image folder, query, K). Commit notebooks with
-outputs cleared, because the figures contain dataset photos. `tests/test_notebooks.py`
-checks this.
+Each notebook has a settings cell at the top (image folder, query, K). The notebooks are
+committed with their outputs (figures of H&M photos), so they can be read on GitHub without
+running anything.
 
 ## Development
 

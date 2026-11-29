@@ -193,8 +193,8 @@ uv run jupyter lab notebooks/
 ```
 
 They need the images from section 2. Notebook 02 builds `index.npz` and the clustering
-itself if they are missing. Clear the outputs before you commit a notebook: they contain
-dataset photos, and a test fails if you forget.
+itself if they are missing. They are committed with their outputs, so you can also just read
+them on GitHub.
 
 ## What it does
 
