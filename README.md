@@ -9,9 +9,10 @@
 
 This is the worked take-home example for the AUEB MSc Data Science careers lecture. There are
 two decks: career options ([HTML](slides/aueb_data_science_careers.html),
-[PDF](slides/aueb_data_science_careers.pdf)) and the interview example
+[PDF](slides/aueb_data_science_careers.pdf)) and image embeddings
 ([HTML](slides/vsim_interview_example.html), [PDF](slides/vsim_interview_example.pdf)), which
-explains the assignment and walks through this repo. It is small enough to read in an
+covers embeddings, similarity search, clustering and zero-shot labelling, using this repo as
+the example. It is small enough to read in an
 evening, and every design claim is backed by an experiment you can re-run.
 
 ## What it does

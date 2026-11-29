@@ -30,9 +30,9 @@ every claim backed by an experiment you can re-run.
 
 ## How this maps to the lecture
 
-The interview deck ([HTML](../slides/vsim_interview_example.html),
+The embeddings deck ([HTML](../slides/vsim_interview_example.html),
 [PDF](../slides/vsim_interview_example.pdf)) uses
-this repo as its running take-home example; the careers deck
+this repo as its running example; the careers deck
 ([HTML](../slides/aueb_data_science_careers.html), [PDF](../slides/aueb_data_science_careers.pdf)) covers the career paths. Each stage of the interview framework has a place in the code:
 
 | framework stage | where it lives here |
