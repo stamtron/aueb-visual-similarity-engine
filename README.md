@@ -109,10 +109,60 @@ out after 30 s. The answers are saved to `llm_labels.json` in the dataset folder
 back to what CLIP already produces: the CLIP tag label for that cluster and every later one
 (it stops asking, so you never wait 9 timeouts), and the CLIP explanation for each search
 result. Each row in `llm_labels.json` says where it came from: `"source": "gemini"` or `"clip"`.
+
 `search --llm` sends the query and its K results in a single request. The model is
 `gemini-4-hydrogen` by default; set `GEMINI_MODEL` in `.env` to change it. Model names
 change often: `uv run vsim llm-models` lists the ones your key can call. An error 503 means
 the model is busy, so try again in a minute.
+
+### Everything from scratch, one command at a time
+
+On a new laptop with Git and uv installed, run these in order. Wait for each one to finish
+before you start the next.
+
+```bash
+# 1. get the code and install everything (engine, data tools, Gemini)
+git clone https://github.com/stamtron/aueb-visual-similarity-engine.git
+cd aueb-visual-similarity-engine
+uv sync --extra data --extra llm
+
+# 2. check the install (~2 s, no downloads)
+uv run pytest -q
+
+# 3. get the images (needs the Kaggle token and the accepted rules from section 2)
+uv run python scripts/download_hm.py
+
+# 4. pick a query image: any file name it prints works below
+ls data/images | head -3
+
+# 5. build the search index (first run downloads CLIP, ~350 MB)
+uv run vsim index data/images --out index.npz
+
+# 6. search with CLIP only
+uv run vsim search data/images/611584005.jpg -k 5 --index index.npz
+
+# 7. cluster the images: the last line it prints is the dataset id, ds_...
+uv run vsim cluster data/images
+
+# 8. look at the CLIP cluster names (paste your own ds_... id)
+uv run vsim clusters ds_...
+
+# 9. add your Gemini key: copy the template, then paste the key after GEMINI_API_KEY=
+cp .env.example .env            # Windows: copy .env.example .env
+
+# 10. check the key works: lists the Gemini models it can call
+uv run vsim llm-models
+
+# 11. Gemini names for each cluster (CLIP fallback if Gemini fails)
+uv run vsim llm-labels ds_...
+
+# 12. search plus one Gemini sentence per result (CLIP fallback if Gemini fails)
+uv run vsim search data/images/611584005.jpg -k 5 --index index.npz --llm
+```
+
+If `611584005.jpg` is not in your folder (for example with the Hugging Face dataset), use a
+name from step 4. If step 10 fails, fix the key before going on: steps 11 and 12 would
+just print the CLIP output.
 
 ## What it does
 
