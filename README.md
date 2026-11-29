@@ -15,6 +15,65 @@ covers embeddings, similarity search, clustering and zero-shot labelling, using 
 the example. It is small enough to read in an
 evening, and every design claim is backed by an experiment you can re-run.
 
+## 1. Set up
+
+You need [Git](https://git-scm.com/) and [uv](https://docs.astral.sh/uv/). uv installs
+Python 3.12 and every library for you. **New to the terminal, or on Windows?** Follow
+[docs/getting-started.md](docs/getting-started.md): it goes step by step, from installing
+VS Code to your first search.
+
+```bash
+git clone https://github.com/stamtron/aueb-visual-similarity-engine.git
+cd aueb-visual-similarity-engine
+uv sync --extra data      # the engine plus the dataset download tools
+uv run pytest -q          # ~2 s, no downloads: if this passes, the setup works
+```
+
+## 2. Get the data
+
+The reference dataset is a 1,000-image sample of the
+[H&M catalogue on Kaggle](https://www.kaggle.com/competitions/h-and-m-personalized-fashion-recommendations):
+20 product types × 50 products. It needs a free Kaggle account.
+
+1. **Kaggle API token.** On kaggle.com: *Settings → API → Create New Token*. Save the token
+   (it starts with `KGAT_`) as `~/.kaggle/access_token`; on Windows,
+   `%USERPROFILE%\.kaggle\access_token`. A token is a password: never commit it.
+2. **Accept the competition rules** once, in the browser:
+   <https://www.kaggle.com/competitions/h-and-m-personalized-fashion-recommendations/rules>.
+   Without this, every download fails with `403 Forbidden`.
+3. **Download the sample** (15–30 min; if it stops, run it again and it resumes):
+
+   ```bash
+   uv run python scripts/download_hm.py
+   ```
+
+You get `data/images/<article_id>.jpg` (512 px max) plus `data/labels.csv`, which is used
+only for evaluation. The images are not redistributable, so `data/` is gitignored.
+
+**No Kaggle account?** This downloads a smaller-image fashion dataset from Hugging Face,
+in a few seconds:
+
+```bash
+uvx --from huggingface_hub hf download ashraq/fashion-product-images-small --repo-type dataset --local-dir data/raw/fashion-small
+uv run python scripts/download_fashion.py
+```
+
+Exact commands for each OS, the script options and the dataset details are in
+[docs/data.md](docs/data.md). Any folder of images works: file names become IDs
+(`123.jpg` → `123`).
+
+## 3. Run it
+
+```bash
+uv run vsim index data/images --out index.npz       # first run downloads CLIP (~350 MB)
+uv run vsim search path/to/query.jpg -k 5 --index index.npz
+
+uv run vsim cluster data/images                     # prints a dataset id: ds_...
+uv run vsim assign path/to/new.jpg ds_...
+```
+
+The full CLI, the Python API and the settings are in [docs/usage.md](docs/usage.md).
+
 ## What it does
 
 **🔎 Search.** Query with any image (a path or a URL) and get the most similar images,
@@ -71,31 +130,6 @@ flowchart LR
   zero-shot CLIP tags.
 
 The reasoning behind each choice is in [docs/](docs/README.md).
-
-## Quick start
-
-You need [uv](https://docs.astral.sh/uv/); it installs Python 3.12 for you. **New to the
-terminal, or on Windows?** Follow [docs/getting-started.md](docs/getting-started.md): it
-goes step by step from installing VS Code to your first search.
-
-```bash
-git clone https://github.com/stamtron/aueb-visual-similarity-engine.git
-cd aueb-visual-similarity-engine
-uv sync
-uv run pytest -q                                    # ~2 s, no downloads
-
-uv run vsim index path/to/images --out index.npz    # first run downloads CLIP (~350 MB)
-uv run vsim search path/to/query.jpg -k 5 --index index.npz
-
-uv run vsim cluster path/to/images                  # prints a dataset id: ds_...
-uv run vsim assign path/to/new.jpg ds_...
-```
-
-Any folder of images works; file names become IDs (`123.jpg` → `123`). For the reference
-dataset, a 1000-image sample of the H&M catalogue from Kaggle, follow
-[docs/data.md](docs/data.md). It takes three commands and works on Windows too.
-
-The full CLI, the Python API and the settings are in [docs/usage.md](docs/usage.md).
 
 ## The interesting part
 

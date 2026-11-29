@@ -43,7 +43,7 @@ tr.best td{color:var(--accent)}
 .slide h1{margin:18px 0 10px}.slide .subtitle{margin-bottom:20px}
 </style></head><body>
 
-<div class="toolbar"><button id="prev">←</button><span class="counter" id="counter">01 / 10</span><button id="next">→</button><button onclick="window.print()">Print / Save PDF</button></div>
+<div class="toolbar"><button id="prev">←</button><span class="counter" id="counter">01 / 11</span><button id="next">→</button><button onclick="window.print()">Print / Save PDF</button></div>
 <main class="deck">
     <section class="slide cover" data-index="0">
       <div class="eyebrow">AUEB · MSc in Data Science · Deck 2</div>
@@ -51,81 +51,89 @@ tr.best td{color:var(--accent)}
       <p class="subtitle">Image embeddings, similarity search, clustering, and models that understand images without training</p>
       <ul><li>Worked example: <b>vsim</b>, a small visual similarity engine on 998 H&amp;M product photos, running on a laptop CPU.</li><li>Code: github.com/stamtron/aueb-visual-similarity-engine</li></ul>
       <div class="tag">EMBED  /  SEARCH  /  CLUSTER  /  LABEL</div>
-      <div class="foot"><span>AUEB · MSc Data Science · seeing with vectors</span><span>01 / 10</span></div>
+      <div class="foot"><span>AUEB · MSc Data Science · seeing with vectors</span><span>01 / 11</span></div>
     </section>
     <section class="slide " data-index="1">
-      <div class="eyebrow">01 · THE CORE IDEA</div>
+      <div class="eyebrow">01 · WHY THIS MATTERS</div>
+      <h1>Find and organise images</h1>
+      <p class="subtitle">People can often show what they want but not describe it, and most image collections have no labels.</p>
+      <div class="cols"><div class="card"><h3>IMAGE RETRIEVAL · “FIND MORE LIKE THIS”</h3><ul><li><b>Visual shopping:</b> photograph a jacket, find it or similar ones (Google Lens, Pinterest Lens).</li><li><b>“More like this”:</b> similar-item rails when a product is out of stock.</li><li><b>Duplicates, trust &amp; safety:</b> reused or stolen photos, known harmful or copyrighted images.</li><li><b>Medicine, manufacturing:</b> “show me past cases or defects like this one”.</li></ul></div><div class="card"><h3>CLUSTERING · “WHAT IS IN HERE?”</h3><ul><li><b>Catalogue taxonomy:</b> sort 50,000 supplier photos with missing categories.</li><li><b>Faster labelling:</b> label one cluster at a time, not one image at a time.</li><li><b>Data quality:</b> spot junk and duplicates before training a model.</li><li><b>Inspection:</b> group drone or hull images by defect type; flag new outliers.</li></ul></div></div>
+      <div class="tag">BOTH RUN ON THE SAME IDEA: EMBEDDINGS</div>
+      <div class="foot"><span>AUEB · MSc Data Science · seeing with vectors</span><span>02 / 11</span></div>
+    </section>
+    <section class="slide " data-index="2">
+      <div class="eyebrow">02 · THE PROBLEMS WE SOLVE</div>
+      <h1>Three tasks, one folder of images</h1>
+      <p class="subtitle">No labels, no GPU. The worked example, vsim, does all three on a laptop.</p>
+      <div class="cols" style="grid-template-columns:1fr 1fr 1fr;gap:3%"><div class="card"><h3>1 · FIND SIMILAR IMAGES</h3><ul><li><b>In:</b> a query image (a path or a URL).</li><li><b>Out:</b> the K most similar images, each with a <b>score in [0, 1]</b> and an <b>explanation</b>.</li><li><code>0.72 · both: dress, blue, floral</code></li></ul></div><div class="card"><h3>2 · ASSIGN A NEW IMAGE</h3><ul><li><b>In:</b> a new image and a clustered folder.</li><li><b>Out:</b> the cluster it belongs to, or <b>outlier</b> if it looks like nothing in the folder.</li><li>Same image twice → same answer.</li></ul></div><div class="card"><h3>3 · LABEL THE CLUSTERS</h3><ul><li><b>In:</b> groups found without labels.</li><li><b>Out:</b> a name a person can read.</li><li><code>studio product photo: sneakers</code></li></ul></div></div>
+      <div class="tag">SEARCH · ASSIGN OR FLAG · NAME</div>
+      <div class="foot"><span>AUEB · MSc Data Science · seeing with vectors</span><span>03 / 11</span></div>
+    </section>
+    <section class="slide " data-index="3">
+      <div class="eyebrow">03 · THE CORE IDEA</div>
       <h1>What is an embedding?</h1>
       <p class="subtitle">A list of numbers that describes an image, chosen so that similar images get nearby lists.</p>
       <div class="flow"><span class="b">image</span><span class="a">→</span><span class="b hi">pretrained model</span><span class="a">→</span><span class="b">[0.12, −0.40, …, 0.07]<br>512 numbers</span><span class="a">→</span><span class="b">a point in space</span></div><ul><li>Pixels are a poor way to compare images. A shifted or darker photo has very different pixels but the same content.</li><li>The model maps each image to a point where <b>distance means difference in meaning</b>: two red dresses land close together, far from a pair of sneakers.</li><li>Similarity = <b>cosine</b> of the angle between two vectors. Once the images are embedded, comparing them is just maths.</li></ul>
       <div class="tag">ONE VECTOR PER IMAGE · CLOSE = SIMILAR</div>
-      <div class="foot"><span>AUEB · MSc Data Science · seeing with vectors</span><span>02 / 10</span></div>
+      <div class="foot"><span>AUEB · MSc Data Science · seeing with vectors</span><span>04 / 11</span></div>
     </section>
-    <section class="slide " data-index="2">
-      <div class="eyebrow">02 · WHERE EMBEDDINGS COME FROM</div>
+    <section class="slide " data-index="4">
+      <div class="eyebrow">04 · WHERE EMBEDDINGS COME FROM</div>
       <h1>Models for image embeddings</h1>
       <p class="subtitle">You do not train these. You download a pretrained model and use its output.</p>
       <table><tr><th>family</th><th>trained on</th><th>tends to capture</th></tr><tr><td><b>CNNs</b> (ResNet, EfficientNet)</td><td>labelled ImageNet classes</td><td>object category; the classic baseline</td></tr><tr><td><b>CLIP / SigLIP</b></td><td>hundreds of millions of image–caption pairs</td><td>concepts you can name in words: colour, style, even text in the image</td></tr><tr><td><b>DINOv2 / DINOv3</b></td><td>images only, self-supervised</td><td>shape and visual structure; strong for near-duplicates</td></tr></table><ul><li>On H&amp;M, DINOv2 finds the same <b>product type</b> more often (P@5 0.62 vs 0.55), and CLIP finds the same <b>colour</b> more often (0.22 vs 0.15).</li><li>Neither one is “better”. Which kind of similarity you need is a product decision.</li></ul>
       <div class="tag">PICK THE MODEL FOR THE SIMILARITY YOU NEED</div>
-      <div class="foot"><span>AUEB · MSc Data Science · seeing with vectors</span><span>03 / 10</span></div>
+      <div class="foot"><span>AUEB · MSc Data Science · seeing with vectors</span><span>05 / 11</span></div>
     </section>
-    <section class="slide " data-index="3">
-      <div class="eyebrow">03 · IMAGE RETRIEVAL</div>
-      <h1>Search by picture, not by keyword</h1>
+    <section class="slide " data-index="5">
+      <div class="eyebrow">05 · IMAGE RETRIEVAL</div>
+      <h1>How image search works</h1>
       <p class="subtitle">Embed the catalogue once. At query time, embed the query and return its nearest vectors.</p>
       <div class="flow"><span class="b">catalogue</span><span class="a">→</span><span class="b hi">embed</span><span class="a">→</span><span class="b">index</span><span class="a">←</span><span class="b">nearest K</span><span class="a">←</span><span class="b hi">embed</span><span class="a">←</span><span class="b">query image</span></div><ul><li>In vsim, embedding 998 images takes about 8 s on a laptop. A query is one matrix product: <b>microseconds</b>.</li><li>Up to ~10⁵ images, brute force is enough. Beyond that, use an approximate nearest-neighbour index (FAISS, a vector DB).</li><li>Index and query must go through <b>the same</b> preprocessing, or results drift quietly (train/serve skew).</li><li>Raw cosine is not a user-facing score: vsim calibrates it against the catalogue and flags out-of-distribution queries.</li></ul>
       <div class="tag">QUERY → RANKED, SCORED RESULTS</div>
-      <div class="foot"><span>AUEB · MSc Data Science · seeing with vectors</span><span>04 / 10</span></div>
-    </section>
-    <section class="slide " data-index="4">
-      <div class="eyebrow">04 · APPLICATIONS</div>
-      <h1>Where similarity search is used</h1>
-      <p class="subtitle">People often cannot describe what they want, but they can show it.</p>
-      <div class="cols"><div class="card"><h3>CUSTOMER-FACING</h3><ul><li><b>Visual shopping:</b> photograph a jacket, find it or similar ones (Google Lens, Pinterest Lens).</li><li><b>“More like this”:</b> similar-item rails when a product is out of stock.</li><li><b>Travel, real estate:</b> find places that look like a photo you liked.</li></ul></div><div class="card"><h3>BEHIND THE SCENES</h3><ul><li><b>Duplicates:</b> the same listing uploaded twice, or stolen photos reused.</li><li><b>Trust &amp; safety:</b> match uploads against known harmful or copyrighted images.</li><li><b>Medicine, manufacturing:</b> “show me past cases or defects like this one”.</li></ul></div></div>
-      <div class="tag">SAME VECTORS · MANY PRODUCTS</div>
-      <div class="foot"><span>AUEB · MSc Data Science · seeing with vectors</span><span>05 / 10</span></div>
-    </section>
-    <section class="slide " data-index="5">
-      <div class="eyebrow">05 · CLUSTERING</div>
-      <h1>Find structure no one has labelled</h1>
-      <p class="subtitle">Run k-means on the same embeddings: images that sit close together form a group.</p>
-      <ul><li><b>Uses:</b> sort 50,000 unlabelled supplier photos, label one cluster at a time instead of one image at a time, spot junk and duplicates before training.</li><li><b>How many clusters?</b> Silhouette is flat on real photos (0.11–0.15). vsim picks K by <b>stability</b>: do different random seeds give the same clusters?</li><li><b>New images:</b> join the cluster of their nearest neighbours, or get flagged as an <b>outlier</b>.</li><li><b>Finding:</b> 20 H&amp;M product types do not form 20 clean groups. The clusters follow what the model sees, not your taxonomy.</li></ul>
-      <div class="tag">ORGANISE → INSPECT → ACT</div>
-      <div class="foot"><span>AUEB · MSc Data Science · seeing with vectors</span><span>06 / 10</span></div>
+      <div class="foot"><span>AUEB · MSc Data Science · seeing with vectors</span><span>06 / 11</span></div>
     </section>
     <section class="slide " data-index="6">
-      <div class="eyebrow">06 · NO TRAINING NEEDED</div>
+      <div class="eyebrow">06 · CLUSTERING</div>
+      <h1>How image clustering works</h1>
+      <p class="subtitle">Run k-means on the same embeddings: images that sit close together form a group.</p>
+      <ul><li><b>How many clusters?</b> Silhouette is flat on real photos (0.11–0.15). vsim picks K by <b>stability</b>: do different random seeds give the same clusters?</li><li><b>New images:</b> join the cluster of their nearest neighbours, or get flagged as an <b>outlier</b>.</li><li><b>Finding:</b> 20 H&amp;M product types do not form 20 clean groups. The clusters follow what the model sees, not your taxonomy.</li></ul>
+      <div class="tag">STABLE CLUSTERS · READABLE NAMES · OUTLIERS FLAGGED</div>
+      <div class="foot"><span>AUEB · MSc Data Science · seeing with vectors</span><span>07 / 11</span></div>
+    </section>
+    <section class="slide " data-index="7">
+      <div class="eyebrow">07 · NO TRAINING NEEDED</div>
       <h1>Models that understand images out of the box</h1>
       <p class="subtitle">Zero-shot: you describe the task in words, and the model does it without any labelled examples.</p>
       <div class="cols"><div class="card"><h3>IMAGE + TEXT IN ONE SPACE</h3><ul><li><b>CLIP / SigLIP:</b> embed the image and phrases like “a floral dress”; the closest phrase wins.</li><li>Cheap and fast, runs locally, but you must provide the list of labels.</li><li>Relatives: OWL-ViT / Grounding DINO find objects; SAM segments them.</li></ul></div><div class="card"><h3>VISION-LANGUAGE MODELS (LLMs)</h3><ul><li><b>GPT, Claude, Gemini</b>; open models such as Qwen-VL and LLaVA.</li><li>Free-form: describe, caption, answer questions, return JSON.</li><li>Much more flexible, but slower, paid per image, and can be confidently wrong.</li></ul></div></div>
       <div class="tag">PROMPT INSTEAD OF TRAIN</div>
-      <div class="foot"><span>AUEB · MSc Data Science · seeing with vectors</span><span>07 / 10</span></div>
+      <div class="foot"><span>AUEB · MSc Data Science · seeing with vectors</span><span>08 / 11</span></div>
     </section>
-    <section class="slide " data-index="7">
-      <div class="eyebrow">07 · LABELLING UNLABELLED IMAGES</div>
+    <section class="slide " data-index="8">
+      <div class="eyebrow">08 · LABELLING UNLABELLED IMAGES</div>
       <h1>Let a model name the clusters</h1>
       <p class="subtitle">Clusters are only useful once a person can read them.</p>
       <div class="cols"><div class="card"><h3>WHAT VSIM DOES · CLIP TAGS</h3><ul><li>A fixed vocabulary: format, garment, colour, pattern.</li><li>Name each cluster by the tags with the biggest <b>lift</b>: cluster average minus dataset average.</li><li>Without lift, “dress” names every cluster.</li><li>e.g. <code>studio product photo: sneakers</code></li></ul></div><div class="card"><h3>THE LLM VERSION</h3><ul><li>Send 8–10 images from each cluster to a vision-language model and ask for a short name plus attributes, as JSON.</li><li>Open vocabulary: it can name things you did not think of.</li><li><b>Always check it:</b> have a person review a sample of its labels before you trust them.</li></ul></div></div>
       <div class="tag">CLUSTER → SAMPLE → NAME → VERIFY</div>
-      <div class="foot"><span>AUEB · MSc Data Science · seeing with vectors</span><span>08 / 10</span></div>
+      <div class="foot"><span>AUEB · MSc Data Science · seeing with vectors</span><span>09 / 11</span></div>
     </section>
-    <section class="slide " data-index="8">
-      <div class="eyebrow">08 · EXPLAINING SIMILARITY</div>
+    <section class="slide " data-index="9">
+      <div class="eyebrow">09 · EXPLAINING SIMILARITY</div>
       <h1>Why did this match?</h1>
       <p class="subtitle">A score alone is not enough. Users and reviewers ask why.</p>
       <pre>611584005  0.715  both: close-up of a product, dress, blue, floral
 707363002  0.602  both: studio product photo, floral
 569523002  0.523  both: studio product photo, close-up of a product, floral</pre><ul><li>Real vsim output for a dress that was not in the index: the tags the query and each result share.</li><li>A vision-language model can go further: “both are knee-length blue dresses with a small floral print”.</li><li>Explanations also reveal failures. CLIP <b>reads text</b>: add a “SALE −50%” banner and a stranger with the same banner beats the real match in 10% of queries (DINOv2: 0%).</li></ul>
       <div class="tag">EXPLANATIONS ARE A DEBUGGING TOOL</div>
-      <div class="foot"><span>AUEB · MSc Data Science · seeing with vectors</span><span>09 / 10</span></div>
+      <div class="foot"><span>AUEB · MSc Data Science · seeing with vectors</span><span>10 / 11</span></div>
     </section>
-    <section class="slide " data-index="9">
-      <div class="eyebrow">09 · TAKEAWAYS</div>
+    <section class="slide " data-index="10">
+      <div class="eyebrow">10 · TAKEAWAYS</div>
       <h1>Pretrained vectors go a long way</h1>
       <p class="subtitle">Search, clustering and labelling, with no training and no labels.</p>
       <ul><li><b>Embeddings</b> turn images into vectors, so that similarity becomes a distance.</li><li>The <b>model</b> decides what “similar” means. Measure it on your own data.</li><li><b>Search</b> and <b>clustering</b> both use the same vectors; brute force is enough for a long time.</li><li><b>Zero-shot models</b> and <b>vision-language models</b> label and explain without training, but check their output.</li><li>Try it: <code>github.com/stamtron/aueb-visual-similarity-engine</code> → <code>docs/getting-started.md</code></li></ul>
       <div class="tag">THANK YOU · QUESTIONS?</div>
-      <div class="foot"><span>AUEB · MSc Data Science · seeing with vectors</span><span>10 / 10</span></div>
+      <div class="foot"><span>AUEB · MSc Data Science · seeing with vectors</span><span>11 / 11</span></div>
     </section>
 </main>
 <script>
