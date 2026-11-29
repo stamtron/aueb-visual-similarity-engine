@@ -102,8 +102,13 @@ replaces the CLIP output.
 `llm-labels` sends only the 5 most typical images of each cluster (the ones closest to the
 cluster mean), never the whole cluster: one request per cluster, so 9 clusters means
 9 requests and 45 images. You will see one progress line per cluster. Each request times
-out after 90 s, and an error (no quota, unknown model) is printed instead of hanging.
-The answers are saved to `llm_labels.json` in the dataset folder.
+out after 30 s. The answers are saved to `llm_labels.json` in the dataset folder.
+
+**If Gemini is slow or fails, you still get an answer.** On a timeout, a 503 (busy), a 429
+(rate limit), an unknown model or a missing key, vsim prints the reason on stderr and falls
+back to what CLIP already produces: the CLIP tag label for that cluster and every later one
+(it stops asking, so you never wait 9 timeouts), and the CLIP explanation for each search
+result. Each row in `llm_labels.json` says where it came from: `"source": "gemini"` or `"clip"`.
 `search --llm` sends the query and its K results in a single request. The model is
 `gemini-4-hydrogen` by default; set `GEMINI_MODEL` in `.env` to change it. Model names
 change often: `uv run vsim llm-models` lists the ones your key can call. An error 503 means

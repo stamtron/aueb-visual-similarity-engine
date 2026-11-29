@@ -80,15 +80,70 @@ def test_client_has_a_timeout_and_few_retries(monkeypatch):
     assert http.retry_options.attempts == llm.ATTEMPTS
 
 
-def test_failed_call_is_a_clear_error(dataset, monkeypatch):
+def test_failed_call_is_a_clear_error(monkeypatch):
     def boom(**kwargs):
         raise TimeoutError("read timed out")
 
-    monkeypatch.setattr(llm, "_client",
-                        lambda: SimpleNamespace(interactions=SimpleNamespace(create=boom)))
-    ds = preprocess(dataset, k=3)
+    client = SimpleNamespace(interactions=SimpleNamespace(create=boom))
     with pytest.raises(llm.LLMUnavailable, match="TimeoutError"):
-        llm.label_clusters(ds, n_per_cluster=2)
+        llm._ask_json(client, "gemini-test", ["hi"], llm.CLUSTER_SCHEMA)
+
+
+def test_label_clusters_falls_back_to_clip_and_stops_asking(dataset, monkeypatch, capsys):
+    """Gemini works for cluster 0, then times out: the rest get CLIP labels, no more waiting."""
+    def answer(n):
+        if n > 1:
+            raise TimeoutError("read timed out")
+        return {"name": "reds", "attributes": ["red"], "confidence": "high"}
+
+    fake = FakeClient(answer)
+    monkeypatch.setattr(llm, "_client", lambda: fake)
+    ds = preprocess(dataset, k=3)
+
+    out = llm.label_clusters(ds, n_per_cluster=2)
+
+    clip = [str(x) for x in load_dataset(ds)["labels"]]
+    assert len(fake.calls) == 2  # stopped after the first failure
+    assert [r["source"] for r in out] == ["gemini", "clip", "clip"]
+    assert out[0]["llm_name"] == "reds"
+    assert [r["llm_name"] for r in out[1:]] == clip[1:]
+    assert "using the CLIP labels" in capsys.readouterr().err
+
+
+def test_label_clusters_without_a_key_uses_clip(dataset, monkeypatch):
+    def no_key():
+        raise llm.LLMUnavailable("No GEMINI_API_KEY")
+
+    monkeypatch.setattr(llm, "_client", no_key)
+    ds = preprocess(dataset, k=3)
+    out = llm.label_clusters(ds)
+    assert [r["llm_name"] for r in out] == [str(x) for x in load_dataset(ds)["labels"]]
+    assert {r["source"] for r in out} == {"clip"}
+
+
+def test_explain_results_falls_back_to_clip(dataset, tmp_path, monkeypatch, capsys):
+    idx = build_index(dataset, tmp_path / "i.npz")
+    results = search(str(dataset / "1.jpg"), 3, idx)
+
+    def busy(**kwargs):
+        raise RuntimeError("503 UNAVAILABLE")
+
+    monkeypatch.setattr(llm, "_client",
+                        lambda: SimpleNamespace(interactions=SimpleNamespace(create=busy)))
+    notes = llm.explain_results(str(dataset / "1.jpg"), results, idx)
+    assert notes == [r.explanation for r in results]
+    assert "CLIP explanations" in capsys.readouterr().err
+
+
+def test_cli_search_llm_still_prints_results_when_gemini_fails(dataset, tmp_path, monkeypatch,
+                                                                capsys):
+    from vsim.cli import main
+
+    idx = build_index(dataset, tmp_path / "i.npz")
+    monkeypatch.setattr(llm, "_client", lambda: (_ for _ in ()).throw(llm.LLMUnavailable("x")))
+    assert main(["search", str(dataset / "1.jpg"), "-k", "3", "--index", str(idx), "--llm"]) == 0
+    out = capsys.readouterr().out
+    assert len(out.strip().splitlines()) == 3 and "gemini:" not in out
 
 
 def test_available_models_lists_gemini_models(monkeypatch):

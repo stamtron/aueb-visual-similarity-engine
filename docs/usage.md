@@ -57,6 +57,7 @@ vsim clusters ds_3f2a...                                         # labels, sizes
 vsim assign <path-or-url> ds_3f2a... [--dry-run]                 # prints a label, or "outlier"
 
 # --- optional: Gemini (needs the llm extra and GEMINI_API_KEY in .env) ---
+# If Gemini times out (30 s) or fails, both commands fall back to the CLIP labels/explanations.
 vsim llm-labels ds_3f2a... [-n 5]                    # an LLM name per cluster, saved to llm_labels.json
 vsim search <path-or-url> -k 5 --index index.npz --llm   # adds one Gemini sentence per result
 vsim llm-models                                    # the Gemini models your key can call
@@ -89,9 +90,11 @@ print(a.label, a.is_outlier, a.similarity, a.threshold, a.nearest_ids)
 # optional: Gemini (llm extra + GEMINI_API_KEY)
 from vsim.llm import label_clusters, explain_results
 for row in label_clusters(ds):                  # list of dicts, also saved to llm_labels.json
-    print(row["cluster"], row["llm_name"], "| CLIP:", row["clip_label"])
+    print(row["cluster"], row["llm_name"], row["source"], "| CLIP:", row["clip_label"])
+    # source is "gemini", or "clip" when Gemini failed and llm_name is the CLIP label
 results = search("query.jpg", k=5, index_path="index.npz")
 notes = explain_results("query.jpg", results, "index.npz")  # one string per result, same order
+# if Gemini fails, notes are the CLIP explanations (r.explanation) and stderr says why
 ```
 
 ## Configuration

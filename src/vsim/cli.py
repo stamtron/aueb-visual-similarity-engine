@@ -68,7 +68,7 @@ def main(argv: list[str] | None = None) -> int:
                 notes = explain_results(a.url, results, a.index)
             for r, note in zip(results, notes):
                 print(f"{r.id!s:>6}  {r.score:.3f}  {r.explanation}")
-                if note:
+                if note and note != r.explanation:  # equal = Gemini failed, CLIP fallback
                     print(f"{'':>6}  gemini: {note}")
         elif a.cmd == "cluster":
             from .clustering import preprocess
@@ -90,8 +90,11 @@ def main(argv: list[str] | None = None) -> int:
         elif a.cmd == "llm-labels":
             from .llm import label_clusters
             for c in label_clusters(a.dataset_id, a.n):
-                print(f"[{c['cluster']}] {c['llm_name']}  ({c['confidence']} confidence; "
-                      f"CLIP: {c['clip_label']})  {', '.join(c['attributes'])}")
+                if c["source"] == "gemini":
+                    print(f"[{c['cluster']}] {c['llm_name']}  ({c['confidence']} confidence; "
+                          f"CLIP: {c['clip_label']})  {', '.join(c['attributes'])}")
+                else:
+                    print(f"[{c['cluster']}] {c['clip_label']}  (CLIP label; Gemini unavailable)")
         elif a.cmd == "llm-models":
             from .llm import available_models
             print("\n".join(available_models()))

@@ -60,7 +60,8 @@ curator, not ground truth.
 members (closest to the cluster mean) to Gemini and asks for a name and shared attributes.
 It can find words the fixed tag list lacks, but it costs money, needs the network and can be
 wrong. Its names go to `llm_labels.json` next to the dataset; `clusters.npz` and `assign`
-never use them. Setup is in [usage.md](usage.md).
+never use them. If Gemini times out or fails, the remaining clusters keep their CLIP label
+(`"source": "clip"`), so the command always finishes. Setup is in [usage.md](usage.md).
 
 ## 3. Assigning a new image
 

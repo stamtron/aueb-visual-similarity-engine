@@ -13,7 +13,10 @@ Why it is optional and kept apart from the core:
 * it needs a network connection, an API key, and costs money per image;
 * it is slower (seconds, not microseconds) and can be confidently wrong;
 * so it never replaces the stored CLIP labels. Cluster names go to `llm_labels.json` next to
-  the dataset, and `clusters.npz` and `assign` are untouched.
+  the dataset, and `clusters.npz` and `assign` are untouched;
+* and it is never required. If Gemini is slow, busy, rate-limited or not set up, both functions
+  fall back to the CLIP label or explanation the engine already has, say so on stderr, and
+  mark each answer with its `source` ("gemini" or "clip"). A demo should not die on a 503.
 
 Setup: `uv sync --extra llm`, then copy `.env.example` to `.env` and paste a key from
 Google AI Studio. The key is read from `GEMINI_API_KEY` (environment or `.env`); the model
@@ -40,7 +43,7 @@ from .images import list_images, load_image
 DEFAULT_MODEL = "gemini-4-hydrogen"
 MAX_SIDE = 512  # pixels; enough for a model to see garment, colour and pattern
 N_PER_CLUSTER = 5  # enough to get an idea of a cluster; we never send all members
-TIMEOUT_S = 90  # per request; the SDK default is no timeout at all
+TIMEOUT_S = 30  # per request, then fall back to CLIP; the SDK default is no timeout at all
 ATTEMPTS = 2  # the SDK default is 5 with exponential backoff: minutes of silence on a 429
 
 CLUSTER_SCHEMA = {
@@ -83,7 +86,7 @@ EXPLAIN_PROMPT = (
 
 
 class LLMUnavailable(RuntimeError):
-    """The optional LLM step cannot run: package missing or no API key."""
+    """The optional LLM step cannot run: package missing, no API key, or the call failed."""
 
 
 def _client():
@@ -154,30 +157,51 @@ def available_models() -> list[str]:
     return sorted(n for n in names if n.startswith("gemini"))
 
 
+def _fallback_notice(e: Exception, what: str) -> None:
+    _progress(f"{e}\n-> Gemini unavailable; using the CLIP {what} instead.")
+
+
 def label_clusters(dataset_id: str, n_per_cluster: int = N_PER_CLUSTER,
                    root: str | Path | None = None, model: str | None = None) -> list[dict]:
     """Name every cluster of a `preprocess`ed dataset with Gemini; saves `llm_labels.json`.
 
     For each cluster we send the `n_per_cluster` members closest to the cluster mean: the
     most typical images, so the name describes the bulk of the cluster, not its edges.
+
+    If Gemini fails, that cluster and every later one get their CLIP label instead
+    (`source: "clip"`). We stop asking after the first failure: when the service is down,
+    waiting for a timeout on every cluster helps nobody.
     """
     ds = load_dataset(dataset_id, root)
     paths = {str(f.id): f.path for f in list_images(ds["summary"]["folder"])}
     ids = [str(x) for x in ds["ids"]]
     emb, assign = ds["emb"], ds["assign"].astype(int)
-    client, model = _client(), _model(model)
+    model = _model(model)
+    try:
+        client = _client()
+    except LLMUnavailable as e:
+        _fallback_notice(e, "labels")
+        client = None
     out = []
     for c, clip_label in enumerate(str(x) for x in ds["labels"]):
         members = np.flatnonzero(assign == c)
         centre = emb[members].mean(0)
         typical = members[np.argsort(-(emb[members] @ centre))[:n_per_cluster]]
         sample = [ids[i] for i in typical]
-        _progress(f"cluster {c}: asking {model} about {len(sample)} images ...")
-        contents = [CLUSTER_PROMPT.format(n=len(sample))] + [_image_part(paths[i]) for i in sample]
-        answer = _ask_json(client, model, contents, CLUSTER_SCHEMA)
-        out.append({"cluster": c, "clip_label": clip_label, "llm_name": answer["name"],
-                    "attributes": answer["attributes"], "confidence": answer["confidence"],
-                    "sample_ids": sample})
+        row = {"cluster": c, "clip_label": clip_label, "llm_name": clip_label,
+               "attributes": [], "confidence": None, "source": "clip", "sample_ids": sample}
+        if client is not None:
+            _progress(f"cluster {c}: asking {model} about {len(sample)} images ...")
+            contents = [CLUSTER_PROMPT.format(n=len(sample))]
+            contents += [_image_part(paths[i]) for i in sample]
+            try:
+                answer = _ask_json(client, model, contents, CLUSTER_SCHEMA)
+                row.update(llm_name=answer["name"], attributes=answer["attributes"],
+                           confidence=answer["confidence"], source="gemini")
+            except LLMUnavailable as e:
+                _fallback_notice(e, f"labels for cluster {c} onwards")
+                client = None
+        out.append(row)
     target = Path(ds["dir"]) / "llm_labels.json"
     tmp = target.with_suffix(".tmp")
     tmp.write_text(json.dumps({"model": model, "clusters": out}, indent=2))
@@ -187,7 +211,10 @@ def label_clusters(dataset_id: str, n_per_cluster: int = N_PER_CLUSTER,
 
 def explain_results(query: str, results: list, index_path: str | Path,
                     model: str | None = None) -> list[str]:
-    """One sentence per search result, in the same order as `results`, from one request."""
+    """One sentence per search result, in the same order as `results`, from one request.
+
+    If Gemini fails, returns each result's own CLIP explanation (`r.explanation`) instead.
+    """
     from .search import Index
 
     index = Index.load(index_path)
@@ -196,7 +223,12 @@ def explain_results(query: str, results: list, index_path: str | Path,
     for n, r in enumerate(results, 1):
         contents += [f"Image {n} (result id {r.id}):", _image_part(path_of[str(r.id)])]
     model = _model(model)
-    _progress(f"asking {model} about the query and {len(results)} results ...")
-    answer = _ask_json(_client(), model, contents, EXPLAIN_SCHEMA)
+    try:
+        client = _client()
+        _progress(f"asking {model} about the query and {len(results)} results ...")
+        answer = _ask_json(client, model, contents, EXPLAIN_SCHEMA)
+    except LLMUnavailable as e:
+        _fallback_notice(e, "explanations")
+        return [r.explanation for r in results]
     by_number = {e["result"]: e["text"] for e in answer["explanations"]}
     return [by_number.get(n, "(no explanation returned)") for n in range(1, len(results) + 1)]
