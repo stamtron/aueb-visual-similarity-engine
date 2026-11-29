@@ -129,7 +129,12 @@ def _ask_json(client, model: str, contents: list, schema: dict) -> dict:
     try:
         resp = client.models.generate_content(model=model, contents=contents, config=config)
     except Exception as e:  # network, quota (429), unknown model (404), timeout, ...
-        raise LLMUnavailable(f"Gemini call failed ({model}): {type(e).__name__}: {e}") from e
+        hint = ""
+        if any(code in str(e) for code in ("503", "429", "404")):
+            hint = ("\nTry again later, or set another model in .env, e.g. "
+                    "GEMINI_MODEL=gemini-2.5-flash")
+        raise LLMUnavailable(
+            f"Gemini call failed ({model}): {type(e).__name__}: {e}{hint}") from e
     return json.loads(resp.text)
 
 
