@@ -59,3 +59,8 @@ lecture/assets/
 data/labels.csv
 data/images_fpi_old/
 data/
+
+# --- uv lockfile ---
+# Not committed: a lock made on one network can pin package mirrors other machines cannot
+# reach. `uv sync` resolves from public PyPI (or your configured index) on each machine.
+uv.lock

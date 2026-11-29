@@ -29,6 +29,11 @@ uv sync --extra data      # the engine plus the dataset download tools
 uv run pytest -q          # ~2 s, no downloads: if this passes, the setup works
 ```
 
+`uv sync` installs from public PyPI, so it works on macOS with Apple Silicon (M1 or newer),
+Linux (Ubuntu and others) and Windows. Intel Macs are not supported: current PyTorch has no
+build for them. On Linux the first sync is large (a few GB), because PyTorch from PyPI ships
+with its GPU libraries even though vsim only uses the CPU.
+
 ## 2. Get the data
 
 The reference dataset is a 1,000-image sample of the
