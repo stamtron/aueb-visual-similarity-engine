@@ -86,7 +86,7 @@ replaces the CLIP output.
 2. **Put it in `.env`.** Never put it in code:
 
    ```bash
-   uv sync --extra llm         # installs google-genai and python-dotenv
+   uv sync --extra data --extra llm   # list every extra you use: uv sync removes the rest
    cp .env.example .env        # Windows: copy .env.example .env
    # open .env and paste your key after GEMINI_API_KEY=
    ```
@@ -99,8 +99,11 @@ replaces the CLIP output.
    uv run vsim search path/to/query.jpg -k 5 --index index.npz --llm   # plus one Gemini sentence per result
    ```
 
-`llm-labels` sends the 8 most typical images of each cluster (the ones closest to the
-cluster mean) and saves the answers to `llm_labels.json` in the dataset folder.
+`llm-labels` sends only the 5 most typical images of each cluster (the ones closest to the
+cluster mean), never the whole cluster: one request per cluster, so 9 clusters means
+9 requests and 45 images. You will see one progress line per cluster. Each request times
+out after 90 s, and an error (no quota, unknown model) is printed instead of hanging.
+The answers are saved to `llm_labels.json` in the dataset folder.
 `search --llm` sends the query and its K results in a single request. The model is
 `gemini-3.8-flash` by default; set `GEMINI_MODEL` in `.env` to change it.
 

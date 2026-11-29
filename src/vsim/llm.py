@@ -27,6 +27,7 @@ from __future__ import annotations
 import io
 import json
 import os
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -36,7 +37,9 @@ from .images import list_images, load_image
 
 DEFAULT_MODEL = "gemini-3.8-flash"
 MAX_SIDE = 512  # pixels; enough for a model to see garment, colour and pattern
-N_PER_CLUSTER = 8
+N_PER_CLUSTER = 5  # enough to get an idea of a cluster; we never send all members
+TIMEOUT_S = 90  # per request; the SDK default is no timeout at all
+ATTEMPTS = 2  # the SDK default is 5 with exponential backoff: minutes of silence on a 429
 
 CLUSTER_SCHEMA = {
     "type": "object",
@@ -86,6 +89,7 @@ def _client():
     try:
         from dotenv import find_dotenv, load_dotenv
         from google import genai
+        from google.genai import types
     except ImportError as e:
         raise LLMUnavailable("The LLM step needs the 'llm' extra: uv sync --extra llm") from e
     load_dotenv(find_dotenv(usecwd=True))  # real environment variables take precedence
@@ -93,7 +97,13 @@ def _client():
     if not key:
         raise LLMUnavailable("No GEMINI_API_KEY. Copy .env.example to .env and paste your key "
                              "from https://aistudio.google.com/apikey")
-    return genai.Client(api_key=key)
+    http = types.HttpOptions(timeout=TIMEOUT_S * 1000,
+                             retry_options=types.HttpRetryOptions(attempts=ATTEMPTS))
+    return genai.Client(api_key=key, http_options=http)
+
+
+def _progress(msg: str) -> None:
+    print(msg, file=sys.stderr, flush=True)  # stderr, so stdout stays clean for piping
 
 
 def _model(model: str | None) -> str:
@@ -116,7 +126,10 @@ def _ask_json(client, model: str, contents: list, schema: dict) -> dict:
 
     config = types.GenerateContentConfig(response_mime_type="application/json",
                                          response_json_schema=schema, temperature=0)
-    resp = client.models.generate_content(model=model, contents=contents, config=config)
+    try:
+        resp = client.models.generate_content(model=model, contents=contents, config=config)
+    except Exception as e:  # network, quota (429), unknown model (404), timeout, ...
+        raise LLMUnavailable(f"Gemini call failed ({model}): {type(e).__name__}: {e}") from e
     return json.loads(resp.text)
 
 
@@ -138,6 +151,7 @@ def label_clusters(dataset_id: str, n_per_cluster: int = N_PER_CLUSTER,
         centre = emb[members].mean(0)
         typical = members[np.argsort(-(emb[members] @ centre))[:n_per_cluster]]
         sample = [ids[i] for i in typical]
+        _progress(f"cluster {c}: asking {model} about {len(sample)} images ...")
         contents = [CLUSTER_PROMPT.format(n=len(sample))] + [_image_part(paths[i]) for i in sample]
         answer = _ask_json(client, model, contents, CLUSTER_SCHEMA)
         out.append({"cluster": c, "clip_label": clip_label, "llm_name": answer["name"],
@@ -160,6 +174,8 @@ def explain_results(query: str, results: list, index_path: str | Path,
     contents = [EXPLAIN_PROMPT.format(k=len(results)), "Image 0 (query):", _image_part(query)]
     for n, r in enumerate(results, 1):
         contents += [f"Image {n} (result id {r.id}):", _image_part(path_of[str(r.id)])]
-    answer = _ask_json(_client(), _model(model), contents, EXPLAIN_SCHEMA)
+    model = _model(model)
+    _progress(f"asking {model} about the query and {len(results)} results ...")
+    answer = _ask_json(_client(), model, contents, EXPLAIN_SCHEMA)
     by_number = {e["result"]: e["text"] for e in answer["explanations"]}
     return [by_number.get(n, "(no explanation returned)") for n in range(1, len(results) + 1)]

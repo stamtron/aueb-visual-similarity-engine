@@ -48,7 +48,7 @@ def main(argv: list[str] | None = None) -> int:
 
     sp = sub.add_parser("llm-labels", help="name each cluster with Gemini (needs GEMINI_API_KEY)")
     sp.add_argument("dataset_id")
-    sp.add_argument("-n", type=int, default=8, help="images sent per cluster")
+    sp.add_argument("-n", type=int, default=5, help="images sent per cluster (a sample, not all)")
 
     a = p.parse_args(argv)
     logging.basicConfig(level=logging.INFO if a.verbose else logging.WARNING,

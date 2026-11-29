@@ -69,3 +69,22 @@ def test_missing_key_is_a_clear_error(monkeypatch, tmp_path):
     monkeypatch.setattr("dotenv.find_dotenv", lambda **kw: "")
     with pytest.raises(llm.LLMUnavailable, match="GEMINI_API_KEY"):
         llm._client()
+
+
+def test_client_has_a_timeout_and_few_retries(monkeypatch):
+    """The SDK default (no timeout, 5 retries with backoff) looks like a hang to students."""
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+    http = llm._client()._api_client._http_options
+    assert http.timeout == llm.TIMEOUT_S * 1000
+    assert http.retry_options.attempts == llm.ATTEMPTS
+
+
+def test_failed_call_is_a_clear_error(dataset, monkeypatch):
+    def boom(model, contents, config):
+        raise TimeoutError("read timed out")
+
+    monkeypatch.setattr(llm, "_client",
+                        lambda: SimpleNamespace(models=SimpleNamespace(generate_content=boom)))
+    ds = preprocess(dataset, k=3)
+    with pytest.raises(llm.LLMUnavailable, match="TimeoutError"):
+        llm.label_clusters(ds, n_per_cluster=2)

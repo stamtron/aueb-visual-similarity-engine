@@ -57,7 +57,7 @@ vsim clusters ds_3f2a...                                         # labels, sizes
 vsim assign <path-or-url> ds_3f2a... [--dry-run]                 # prints a label, or "outlier"
 
 # --- optional: Gemini (needs the llm extra and GEMINI_API_KEY in .env) ---
-vsim llm-labels ds_3f2a... [-n 8]                    # an LLM name per cluster, saved to llm_labels.json
+vsim llm-labels ds_3f2a... [-n 5]                    # an LLM name per cluster, saved to llm_labels.json
 vsim search <path-or-url> -k 5 --index index.npz --llm   # adds one Gemini sentence per result
 ```
 
