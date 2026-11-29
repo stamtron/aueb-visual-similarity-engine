@@ -14,7 +14,7 @@ Requirements:
 
 ```bash
 uv sync                      # core: search + clustering
-uv sync --all-extras         # + OCR text masking, evaluation and figures, data download
+uv sync --all-extras         # + OCR, evaluation and figures, data download, Gemini, notebooks
 ```
 
 The extras:
@@ -25,6 +25,7 @@ The extras:
 | `eval` | imagehash, matplotlib | `experiments/` |
 | `data` | pyarrow, kaggle | `scripts/download_*.py` |
 | `llm` | google-genai, python-dotenv | `vsim llm-labels`, `vsim search --llm` (Gemini; needs an API key) |
+| `notebooks` | JupyterLab, matplotlib | `notebooks/*.ipynb` |
 
 Without uv:
 
@@ -127,6 +128,23 @@ uv run python experiments/plot_clusters.py $(uv run vsim cluster data/images) da
 Figures go to `lecture/assets/`, which is gitignored because they contain dataset photos.
 
 The `$(...)` syntax works in bash, zsh and PowerShell.
+
+## Notebooks
+
+```bash
+uv sync --extra data --extra notebooks
+uv run jupyter lab notebooks/
+```
+
+- `01_data_viz.ipynb` looks at the data before any model: sample photos, label
+  distributions, aspect ratios, and why comparing raw pixels fails.
+- `02_query_and_cluster_viz.ipynb` runs a search and shows the scores, the calibration
+  curve, an outlier query, the K selection, a mosaic per cluster, a t-SNE map, clusters vs
+  product labels, and `assign`. It builds `index.npz` and the clustering if they are missing.
+
+Each notebook has a settings cell at the top (image folder, query, K). Commit notebooks with
+outputs cleared, because the figures contain dataset photos. `tests/test_notebooks.py`
+checks this.
 
 ## Development
 

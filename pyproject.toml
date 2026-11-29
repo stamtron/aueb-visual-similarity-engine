@@ -27,6 +27,8 @@ llm = [
     "google-genai>=1.0",
     "python-dotenv>=1.0",
 ]
+# notebooks/: Jupyter to run them, matplotlib to draw (scikit-learn for t-SNE is core already)
+notebooks = ["jupyterlab>=4", "matplotlib>=3.8"]
 
 [project.scripts]
 vsim = "vsim.cli:main"

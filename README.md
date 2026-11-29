@@ -178,6 +178,24 @@ If `611584005.jpg` is not in your folder (for example with the Hugging Face data
 name from step 4. If step 10 fails, fix the key before going on: steps 11 and 12 would
 just print the CLIP output.
 
+## 5. Optional: explore it in notebooks
+
+Two Jupyter notebooks in [notebooks/](notebooks/) show the same engine as pictures:
+
+| notebook | what it shows |
+|---|---|
+| `01_data_viz.ipynb` | the data before any model: sample photos, label distributions, aspect ratios, why raw pixels are a poor similarity |
+| `02_query_and_cluster_viz.ipynb` | a search with its scores, calibration, outliers, how K was chosen, each cluster as a mosaic and a t-SNE map, clusters vs product labels, `assign` |
+
+```bash
+uv sync --extra data --extra notebooks   # adds Jupyter and matplotlib
+uv run jupyter lab notebooks/
+```
+
+They need the images from section 2. Notebook 02 builds `index.npz` and the clustering
+itself if they are missing. Clear the outputs before you commit a notebook: they contain
+dataset photos, and a test fails if you forget.
+
 ## What it does
 
 **🔎 Search.** Query with any image (a path or a URL) and get the most similar images,

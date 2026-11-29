@@ -126,6 +126,9 @@ experiments/
   figures.py          figures for the docs / slides
   plot_clusters.py    cluster mosaic + t-SNE map (gitignored output)
   results/            JSON results (regenerated on H&M)
+notebooks/
+  01_data_viz.ipynb              the data before any model
+  02_query_and_cluster_viz.ipynb search, calibration, clusters, assign (committed without outputs)
 tests/                pytest, with a fake embedder (no downloads, ~2 s)
 docs/                 design notes (start at docs/README.md)
 slides/               the two lecture decks: careers, image embeddings (HTML + PDF)
