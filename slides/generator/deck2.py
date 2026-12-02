@@ -18,6 +18,7 @@ from charts import (
     banner_cards,
     banner_trap,
     cluster_map,
+    cluster_pipeline,
     embedding_space,
     ivf_diagram,
     k_stability,
@@ -27,6 +28,7 @@ from charts import (
 )
 from charts import DECK as R
 
+from vsim.clustering import K_RANGE, MIN_ARI, N_SEEDS, TOP_M
 from vsim.llm import N_PER_CLUSTER
 from vsim.search import DEFAULT_NEAR_DUP as NEAR_DUP
 
@@ -169,6 +171,12 @@ S.append(("CLUSTERING", "How image clustering works",
  "<li>Clusters follow what the model sees, not your product taxonomy.</li>"
  "</ul></div>" + cluster_map() + "</div>",
  "SAME VECTORS, NO LABELS", ""))
+
+S.append(("CLUSTERING", "Clustering, step by step",
+ "Once per folder: embed, choose K, cluster, name. Then each new image joins a cluster or is "
+ "an outlier.",
+ cluster_pipeline(list(K_RANGE), N_SEEDS, MIN_ARI, TOP_M),
+ "PREPROCESS ONCE · ASSIGN PER IMAGE", ""))
 
 S.append(("LABELLING", "Labels with no training",
  "Zero-shot: describe the task in words; the model does it with no labelled examples.",

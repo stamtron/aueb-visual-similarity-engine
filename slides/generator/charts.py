@@ -140,6 +140,80 @@ def ivf_diagram():
 
 
 # ----------------------------------------------------------------------------- clustering
+def _box(x, y, w, h, title, sub="", hi=False):
+    """A pipeline step: rounded box, bold title, optional muted second line."""
+    col = C1 if hi else GRID
+    ty = y + h / 2 + (-4 if sub else 5)
+    out = [f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="10" fill="#0b1626" '
+           f'stroke="{col}" stroke-width="{2 if hi else 1.2}"/>',
+           _t(x + w / 2, ty, title, 14, "#72e0c1" if hi else INK, "middle", 650)]
+    if sub:
+        out.append(_t(x + w / 2, ty + 18, sub, 12, MUTED, "middle"))
+    return "".join(out)
+
+
+def _arrow(x1, y1, x2, y2, dashed=False):
+    dash = ' stroke-dasharray="4 4"' if dashed else ""
+    return (f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="{MUTED}" stroke-width="1.5"'
+            f'{dash} marker-end="url(#ah)"/>')
+
+
+def cluster_pipeline(k_range, n_seeds, min_ari, top_m):
+    """The two clustering functions as one diagram: preprocess (once) and assign (per image)."""
+    cl = DECK["clustering"]
+    bw, bh, gap, x0 = 128, 66, 30, 21
+    xs = [x0 + i * (bw + gap) for i in range(6)]
+    y1, y2 = 52, 222
+    b = ['<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" '
+         f'markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10z" fill="{MUTED}"/></marker></defs>',
+         _t(x0, 34, "ONCE PER FOLDER · preprocess(folder)", 12, MUTED, weight=700),
+         _t(x0, 204, "EVERY NEW IMAGE · assign(url)", 12, MUTED, weight=700)]
+    top = [("photo folder", f"{cl['n_images']} images", False),
+           ("load + embed", "one vector each", True),
+           (f"k-means, K={k_range[0]}–{k_range[-1]}", f"{n_seeds} seeds per K", False),
+           (f"pick K = {cl['k']}", f"seeds agree (ARI≥{min_ari})", True),
+           ("name clusters", "tags with top lift", False),
+           ("save store", "clusters + outlier cut", False)]
+    for i, (t, s, hi) in enumerate(top):
+        b.append(_box(xs[i], y1, bw, bh, t, s, hi))
+        if i:
+            b.append(_arrow(xs[i - 1] + bw + 2, y1 + bh / 2, xs[i] - 3, y1 + bh / 2))
+    bot = [("new image", "a URL or a file", False),
+           ("load + embed", "same code as above", True),
+           ("cosine to all", "stored members", False)]
+    for i, (t, s, hi) in enumerate(bot):
+        b.append(_box(xs[i], y2, bw, bh, t, s, hi))
+        if i:
+            b.append(_arrow(xs[i - 1] + bw + 2, y2 + bh / 2, xs[i] - 3, y2 + bh / 2))
+    # the store feeds the per-image lane
+    sx, cx = xs[5] + bw / 2, xs[2] + bw / 2
+    b.append(f'<path d="M{sx},{y1 + bh + 2} V{y1 + bh + 40} H{cx} V{y2 - 4}" fill="none" '
+             f'stroke="{MUTED}" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#ah)"/>')
+    b.append(_t((sx + cx) / 2, y1 + bh + 34, "members, their clusters, outlier cut", 12, MUTED,
+                "middle"))
+    # decision diamond
+    dx, dy, hw, hh = xs[3] + 62, y2 + bh / 2, 62, 44
+    b.append(_arrow(xs[2] + bw + 2, dy, dx - hw - 3, dy))
+    b.append(f'<path d="M{dx - hw},{dy} L{dx},{dy - hh} L{dx + hw},{dy} L{dx},{dy + hh}z" '
+             f'fill="#0b1626" stroke="{C2}" stroke-width="2"/>')
+    b.append(_t(dx, dy - 3, "best cosine", 13, INK, "middle", 650))
+    b.append(_t(dx, dy + 14, "≥ cut?", 13, INK, "middle", 650))
+    # outcomes
+    ox, ow = xs[4] + 14, bw + gap + bw - 14
+    yes_y, no_y = y2 - 26, y2 + bh - 4
+    b.append(_box(ox, yes_y, ow, 56, f"join the cluster with best top-{top_m}",
+                  "mean similarity · return its name", True))
+    b.append(_box(ox, no_y, ow, 48, "outlier", "too far from everything"))
+    b.append(_arrow(dx + hw, dy, ox - 3, yes_y + 28))
+    b.append(_arrow(dx + hw, dy, ox - 3, no_y + 24))
+    b.append(_t(dx + hw + 14, dy - 18, "yes", 12, C1, weight=700))
+    b.append(_t(dx + hw + 14, dy + 28, "no", 12, C2, weight=700))
+    b.append(_t(x0, 336, "Outlier cut: the 2nd percentile of each stored photo’s cosine to its own "
+                "nearest neighbour. The same image twice gives the same answer, with no new write.",
+                12, MUTED))
+    return _svg(960, 350, "".join(b), "Clustering pipeline: preprocess once, assign each new image")
+
+
 def cluster_map():
     """Every image as a dot on a 2-D t-SNE map; each k-means cluster named where it sits.
 
