@@ -25,6 +25,29 @@ ul{padding-left:1.2em;margin:0;max-width:860px}li{font-size:clamp(14px,1.65vw,21
 .ex ul{list-style:none;padding:0}.ex li{font-size:clamp(11px,1.2vw,15.5px);line-height:1.3;margin:0 0 7px}.ex b{color:var(--ink)}.ex span{color:var(--muted)}
 @media(max-width:650px){.cols{grid-template-columns:1fr}.deck{padding:8px}.slide{width:98vw;padding:7%}.toolbar{top:6px;right:6px}.subtitle{margin-bottom:12px}li{margin-bottom:7px}.foot{font-size:9px}}
 @page{size:13.333in 7.5in;margin:0}@media print{body{background:#fff}.toolbar{display:none}.deck{display:block;height:auto;padding:0}.slide,.slide.active{display:flex!important;flex-direction:column;width:100vw;height:56.25vw;aspect-ratio:16/9;border:0;border-radius:0;box-shadow:none;page-break-after:always;-webkit-print-color-adjust:exact;print-color-adjust:exact}.slide:last-child{page-break-after:auto}}
+.land{display:flex;flex-direction:column;gap:clamp(8px,1.4vw,18px);margin-top:.5%;flex:1;min-height:0}
+.land-axis{position:relative;height:clamp(16px,2vw,26px);display:flex;align-items:center}
+.land-axis:before{content:"";position:absolute;left:0;right:10px;top:50%;height:2px;background:linear-gradient(90deg,#72e0c11a,var(--accent))}
+.land-axis:after{content:"";position:absolute;right:0;top:50%;transform:translateY(-50%);border:6px solid transparent;border-left:10px solid var(--accent);border-right:0}
+.land-axis span{position:relative;background:#0b1728;padding:0 10px 0 0;color:var(--accent);font-size:clamp(9px,.95vw,12px);font-weight:750;letter-spacing:.14em;text-transform:uppercase}
+.land-row{flex:1;display:grid;grid-template-columns:repeat(5,1fr);gap:1.6%}
+.land-card{position:relative;display:flex;flex-direction:column;gap:.5em;background:#0d1b2dcc;border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:14px;padding:7% 8% 7%}
+.land-card b{font-size:clamp(12px,1.4vw,20px);line-height:1.15;margin-top:.4em}
+.land-ico{width:clamp(22px,2.8vw,40px);height:clamp(22px,2.8vw,40px);color:var(--accent)}.land-ico svg{width:100%;height:100%}
+.land-n{position:absolute;top:6%;right:7%;color:#8193aa;font-size:clamp(9px,.9vw,12px);font-weight:750;letter-spacing:.1em}
+.land-k{color:var(--muted);font-size:clamp(10px,1.1vw,15px);line-height:1.3}
+.land-o{margin-top:auto;padding-top:.6em;border-top:1px dashed var(--line);color:var(--ink);font-size:clamp(10px,1.1vw,15px)}
+.land-o:before{content:"owns → ";color:var(--accent)}
+.land-band{position:relative;display:flex;align-items:baseline;gap:1.2em;padding:2% 2.4%;border-radius:14px;border:1px dashed #72e0c180;background:repeating-linear-gradient(135deg,#72e0c10d 0 10px,#72e0c105 10px 20px)}
+.land-band b{white-space:nowrap;font-size:clamp(12px,1.4vw,20px)}.land-band .land-n{position:static;order:-1}
+@media(max-width:650px){.land-row{grid-template-columns:1fr 1fr}.land-band{flex-wrap:wrap}}
+.co{display:grid;grid-template-columns:1fr 1fr;column-gap:4%}.co li{font-size:clamp(9.5px,1.02vw,13.5px);line-height:1.25;margin:0 0 .55em}
+.co1{grid-template-columns:1fr}.ex .note{margin:-2px 0 8px;color:var(--muted);font-size:clamp(9px,.95vw,12.5px);line-height:1.3}
+.pcols{display:grid;grid-template-columns:1fr 1fr;gap:2%;align-items:start}.pcols3{grid-template-columns:.8fr 1.15fr .9fr}.pcols>ul li{font-size:clamp(11px,1.25vw,16px);margin-bottom:9px}
+.itab{width:100%;border-collapse:collapse;font-size:clamp(10px,1.1vw,14.5px);line-height:1.3}
+.itab th{text-align:left;color:var(--accent);font-size:clamp(8.5px,.9vw,11.5px);letter-spacing:.14em;text-transform:uppercase;padding:0 1em .6em 0;border-bottom:1px solid var(--line)}
+.itab td{padding:.55em 1em .55em 0;border-bottom:1px solid #26384d80;color:#e3ebf4;vertical-align:top}
+.itab td:first-child{color:var(--ink);font-weight:700;white-space:nowrap}.itab td:last-child{color:var(--muted)}
 a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
 </style></head><body>
 <div class="toolbar"><button id="prev">←</button><span class="counter" id="counter">01 / 10</span><button id="next">→</button><button onclick="window.print()">Print / Save PDF</button></div>
@@ -32,16 +55,26 @@ a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
       <div class="eyebrow">AUEB · MSc in Data Science</div>
       <h1>BEYOND THE MASTER’S</h1>
       <p class="subtitle">Career opportunities in Data Science — from research to products</p>
-      <ul><li>Researcher? Consultant? ML Engineer? Product Data Scientist? Founder?</li><li>A Master’s is a starting point, not a job title. The real question is what kind of problems you want to own.</li></ul>
+      <ul><li>Researcher? Consultant? ML Engineer? Founder?</li><li>A Master’s is a starting point, not a job title.</li></ul>
       <div class="tag">CAREERS  /  ENVIRONMENTS  /  CHOICES</div>
       <div class="foot"><span>AUEB · MSc Data Science · <a href="https://stamtron.github.io">stamtron.github.io</a></span><span>01 / 10</span></div>
     </section>
-    <section class="slide " data-index="1">
+    <section class="slide dense" data-index="1">
       <div class="eyebrow">01 · THE CAREER LANDSCAPE</div>
       <h1>Six environments</h1>
       <p class="subtitle">Different environments reward different strengths.</p>
-      <ul><li>ACADEMIA &amp; RESEARCH  ·  depth, discovery, publications</li><li>LARGE CONSULTING  ·  breadth, clients, transformation</li><li>SPECIALIST CONSULTING  ·  hands-on delivery, variety</li><li>PRODUCT &amp; SCALEUPS  ·  users, metrics, iteration</li><li>DOMAIN-SPECIFIC INDUSTRIES  ·  domain expertise + data, often as a product (cuts across the others)</li><li>ENTREPRENEURSHIP  ·  ownership, risk, distribution</li></ul>
-      <div class="tag">CAREER ENVIRONMENT ≠ JOB TITLE</div>
+      <div class="land">
+        <div class="land-axis"><span>What you own</span></div>
+        <div class="land-row">
+          <div class="land-card"><div class="land-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5"/><path d="M22 9v6"/></svg></div><div class="land-n">02</div><b>Academia &amp; research</b><span class="land-k">depth · discovery · publications</span><span class="land-o">a research question</span></div>
+          <div class="land-card"><div class="land-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/><path d="M3 13h18"/></svg></div><div class="land-n">03</div><b>Large consulting</b><span class="land-k">breadth · clients · transformation</span><span class="land-o">a client workstream</span></div>
+          <div class="land-card"><div class="land-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.5-.5-.5-2.5z"/></svg></div><div class="land-n">04</div><b>Specialist consulting</b><span class="land-k">hands-on delivery · variety</span><span class="land-o">a build, end to end</span></div>
+          <div class="land-card"><div class="land-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18"/><path d="M5 16l4-5 4 3 6-8"/><path d="M15 6h4v4"/></svg></div><div class="land-n">05</div><b>Product &amp; scaleups</b><span class="land-k">users · metrics · iteration</span><span class="land-o">a product metric</span></div>
+          <div class="land-card"><div class="land-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c3 2 5 6 5 10l-2 4H9l-2-4c0-4 2-8 5-10z"/><circle cx="12" cy="9" r="1.6"/><path d="M9 16l-2 4 3-1M15 16l2 4-3-1"/></svg></div><div class="land-n">07</div><b>Entrepreneurship</b><span class="land-k">ownership · risk · distribution</span><span class="land-o">the whole company</span></div>
+        </div>
+        <div class="land-band"><span class="land-n">06</span><b>Domain-specific industries</b><span class="land-k">banks · telcos · energy · retail · shipping · health: specialist products or in-house teams.</span></div>
+      </div>
+      <div class="tag">CAREER ENVIRONMENT ≠ JOB TITLE · COMPANY NAMES ARE EXAMPLES, NOT ENDORSEMENTS</div>
       <div class="foot"><span>AUEB · MSc Data Science · <a href="https://stamtron.github.io">stamtron.github.io</a></span><span>02 / 10</span></div>
     </section>
     <section class="slide dense" data-index="2">
@@ -49,28 +82,34 @@ a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
       <h1>Follow the question</h1>
       <p class="subtitle">From research assistant to PhD and beyond.</p>
       <div class="cols">
-        <ul><li>Roles: Research Assistant · Research Engineer · PhD Candidate · Research Scientist · Postdoc</li><li>Most positions are funded by projects (EU Horizon, national grants), so contracts follow the project.</li><li>Trade-off: depth and intellectual freedom versus grant cycles, fixed-term contracts and publication pressure.</li><li>Ask: which project funds the role, for how long, and what will you publish or ship?</li></ul>
+        <ul><li>Roles: Research Assistant · Research Engineer · PhD · Postdoc</li><li>Mostly project-funded (EU Horizon, national grants): contracts follow the project.</li><li>Ask: who funds the role, for how long, and what will you publish?</li></ul>
         <div class="ex"><h3>Greek examples</h3><ul>
-          <li><b>Athena RC · Archimedes Unit</b> <span>— AI, data science &amp; algorithms (Athens)</span></li>
-          <li><b>Athena RC · ILSP</b> <span>— Greek LLMs such as Meltemi and Llama-Krikri</span></li>
-          <li><b>NCSR Demokritos · IIT</b> <span>— NLP, computer vision, EU Horizon projects</span></li>
-          <li><b>FORTH · ICS</b> <span>— computer science &amp; AI research (Heraklion, Crete)</span></li>
-          <li><b>ICCS / NTUA</b> <span>— Smart Attica AI hub; mobility &amp; energy data (Athens)</span></li>
-          <li><b>CERTH · ITI</b> <span>— multimedia, vision &amp; autonomous systems (Thessaloniki)</span></li>
+          <li><b>AUEB · Informatics &amp; Statistics</b> <span>— NLP, ML &amp; data science labs</span></li>
+          <li><b>Athena RC · Archimedes</b> <span>— AI &amp; algorithms</span></li>
+          <li><b>Athena RC · ILSP</b> <span>— Greek LLMs (Meltemi, Krikri)</span></li>
+          <li><b>NCSR Demokritos · IIT</b> <span>— NLP, computer vision</span></li>
+          <li><b>FORTH · ICS</b> <span>— computer science &amp; AI (Crete)</span></li>
+          <li><b>ICCS / NTUA</b> <span>— mobility &amp; energy data</span></li>
+          <li><b>CERTH · ITI</b> <span>— multimedia &amp; vision (Thessaloniki)</span></li>
         </ul></div>
       </div>
       <div class="tag">BEST FIT: CURIOSITY + PATIENCE + DEPTH</div>
       <div class="foot"><span>AUEB · MSc Data Science · <a href="https://stamtron.github.io">stamtron.github.io</a></span><span>03 / 10</span></div>
     </section>
     <section class="slide dense" data-index="3">
-      <div class="eyebrow">03 · LARGE CONSULTING</div>
+      <div class="eyebrow">03 · LARGE CONSULTING &amp; SYSTEM INTEGRATORS</div>
       <h1>Solve problems across industries</h1>
-      <p class="subtitle">Data &amp; AI teams work with clients to change how organisations operate.</p>
+      <p class="subtitle">Client projects in many sectors.</p>
       <div class="cols">
-        <ul><li>Roles: Data Scientist · Data Engineer · AI/ML Consultant · Analytics Consultant · AI Strategy Consultant</li><li>What you gain: structured learning, client exposure, communication, delivery discipline.</li><li>Watch out: some projects involve more stakeholder work, integration and presentations than model building.</li></ul>
-        <div class="ex"><h3>Greek examples</h3><ul>
-          <li><b>EY · Accenture · Deloitte · PwC · KPMG</b> <span>— Data &amp; AI practices in Athens and Thessaloniki</span></li>
-          <li><b>Netcompany-Intrasoft</b> <span>— large-scale EU and public-sector data engineering and GenAI systems</span></li>
+        <ul><li>Roles: Data Scientist · Data Engineer · AI / Analytics Consultant</li><li>Entry routes: graduate schemes, academies, internships.</li><li>Large firms and corporations: easier to start as an analyst, then move to data scientist or other roles internally.</li><li>Gain: client exposure, communication, delivery discipline.</li><li>Watch out: some projects are more slides than models.</li></ul>
+        <div class="ex"><h3>Big Four &amp; Accenture</h3><ul>
+          <li><b>Accenture · Deloitte · EY · PwC · KPMG</b></li>
+        </ul>
+        <h3 style="margin-top:12px">IT &amp; EU-project integrators</h3><ul>
+          <li><b>Netcompany-Intrasoft</b> <span>— EU &amp; public sector</span></li>
+          <li><b>European Dynamics</b> <span>— EU platforms</span></li>
+          <li><b>Qualco Group</b> <span>— debt-management fintech</span></li>
+          <li><b>Uni Systems · Cognity · Relational · Profile</b></li>
         </ul></div>
       </div>
       <div class="tag">BEST FIT: VARIETY + STRUCTURE + COMMUNICATION</div>
@@ -79,15 +118,24 @@ a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
     <section class="slide dense" data-index="4">
       <div class="eyebrow">04 · SPECIALIST CONSULTANCIES</div>
       <h1>Closer to the implementation</h1>
-      <p class="subtitle">Smaller teams can mean broader responsibility.</p>
+      <p class="subtitle">Smaller teams, often broader scope.</p>
       <div class="cols">
-        <ul><li>Roles: Applied Data Scientist · ML Engineer · Computer Vision Engineer · AI Consultant</li><li>You may touch discovery, data preparation, modelling, deployment and client feedback in the same project.</li><li>Trade-off: faster learning and ownership, but less formal structure and potentially less support.</li><li>Ask: who owns deployment, monitoring, data quality and the client outcome?</li></ul>
-        <div class="ex"><h3>Greek examples</h3><ul>
-          <li><b>Incelligent</b> <span>— telecom &amp; enterprise predictive analytics / ML (Athens)</span></li>
-          <li><b>D ONE</b> <span>— Swiss Data &amp; AI consultancy with an Athens engineering hub</span></li>
-          <li><b>DataMinds</b> <span>— bespoke Data &amp; AI systems (Thessaloniki)</span></li>
-          <li><b>SciFY</b> <span>— applied AI, non-profit &amp; enterprise tech transfer (Athens)</span></li>
-          <li><b>Medoid AI</b> <span>— applied ML &amp; GenAI development (Thessaloniki)</span></li>
+        <ul><li>Roles: Applied Data Scientist · ML Engineer · AI Consultant</li><li>One project can span data preparation, modelling, deployment and client feedback.</li><li>Fewer analyst-style entry roles and internal moves than in large firms.</li><li>Ask: who owns deployment, monitoring and data quality?</li></ul>
+        <div class="ex"><h3>Greek data &amp; AI consultancies</h3><ul class="co">
+          <li><b>Satori Analytics</b></li>
+          <li><b>WITSIDE</b></li>
+          <li><b>Neurocom</b></li>
+          <li><b>PREDICTA</b></li>
+          <li><b>Incelligent</b></li>
+          <li><b>SCiO</b></li>
+          <li><b>D ONE</b></li>
+          <li><b>SPIN Analytics</b></li>
+          <li><b>iKnowHow</b></li>
+          <li><b>Agile Actors</b></li>
+          <li><b>Deus Ex Machina</b></li>
+          <li><b>DataMinds</b></li>
+          <li><b>SciFY</b></li>
+          <li><b>Medoid AI</b></li>
         </ul></div>
       </div>
       <div class="tag">BEST FIT: HANDS-ON + VARIETY + OWNERSHIP</div>
@@ -97,66 +145,112 @@ a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
       <div class="eyebrow">05 · PRODUCT &amp; SCALEUPS</div>
       <h1>Build something people use</h1>
       <p class="subtitle">The model is one component of a product.</p>
-      <div class="cols">
-        <ul><li>Roles: Product Data Scientist · ML Engineer · Applied AI Engineer · Search / Retrieval Engineer</li><li>Success = adoption, latency, reliability, experimentation and business metrics — not just offline accuracy.</li><li>A product mindset asks: who has the problem, how often, and what changes if we solve it?</li></ul>
-        <div class="ex"><h3>Greek examples</h3><ul>
-          <li><b>Skroutz</b> <span>— e-commerce search, recommendations &amp; logistics ML</span></li>
-          <li><b>Workable</b> <span>— HR tech; NLP / LLM candidate matching &amp; search</span></li>
-          <li><b>Omilia</b> <span>— conversational AI &amp; speech recognition</span></li>
-          <li><b>Hack The Box</b> <span>— cybersecurity platform; data engineering &amp; ML</span></li>
-          <li><b>Blueground</b> <span>— PropTech; dynamic pricing &amp; demand forecasting</span></li>
-          <li><b>Causaly</b> <span>— biomedical AI knowledge graphs (Athens R&amp;D hub)</span></li>
+      <div class="pcols pcols3">
+        <ul><li>Roles: Product Data Scientist · ML Engineer · Applied AI Engineer</li><li>Success = adoption, latency, experiments and business metrics, not only offline accuracy.</li></ul>
+        <div class="ex"><h3>A · Greek scaleups</h3><ul class="co co1">
+          <li><b>Viva.com</b> <span>— payments</span></li>
+          <li><b>Skroutz</b> <span>— e-commerce</span></li>
+          <li><b>Kaizen Gaming</b> <span>— betting</span></li>
+          <li><b>Novibet</b> <span>— gaming</span></li>
+          <li><b>Workable</b> <span>— HR tech</span></li>
+          <li><b>Plum</b> <span>— personal finance</span></li>
+          <li><b>Blueground</b> <span>— proptech</span></li>
+          <li><b>Hack The Box</b> <span>— cybersecurity</span></li>
+          <li><b>Orfium</b> <span>— music rights</span></li>
+          <li><b>Spotawheel &amp; FlexCar</b> <span>— automotive</span></li>
+          <li><b>Hellas Direct</b> <span>— insurtech</span></li>
+        </ul></div>
+        <div class="ex"><h3>B · Software &amp; SaaS</h3><ul class="co co1">
+          <li><b>PeopleCert</b> <span>— certification</span></li>
+          <li><b>SoftOne</b> <span>— ERP</span></li>
+          <li><b>Epsilon Net</b> <span>— business software</span></li>
+          <li><b>Entersoft</b> <span>— ERP &amp; CRM</span></li>
+          <li><b>Public Group</b> <span>— retail</span></li>
+          <li><b>Natech</b> <span>— banking software</span></li>
+          <li><b>TileDB</b> <span>— databases</span></li>
         </ul></div>
       </div>
       <div class="tag">BEST FIT: USERS + ITERATION + MEASURABLE IMPACT</div>
       <div class="foot"><span>AUEB · MSc Data Science · <a href="https://stamtron.github.io">stamtron.github.io</a></span><span>06 / 10</span></div>
     </section>
     <section class="slide dense" data-index="6">
-      <div class="eyebrow">06 · DOMAIN-SPECIFIC INDUSTRIES</div>
-      <h1>Domain knowledge × data</h1>
-      <p class="subtitle">Often product companies too, but here the industry knowledge is part of your value.</p>
-      <div class="cols">
-        <ul><li>Typical problems: fuel and voyage optimisation, credit risk, fraud, clinical-trial outcomes, real-time pricing, computer vision on the edge.</li><li>Regulated domains (finance, health, defence) add explainability, audit and data-access constraints.</li><li>Domain knowledge compounds: after a few years it is as valuable as the technical skill.</li></ul>
-        <div class="ex"><h3>Greek examples</h3><ul>
-          <li><b>Maritime</b> <span>— DeepSea Technologies, METIS, Signal Ocean, Harbor Lab (port-cost / disbursement AI)</span></li>
-          <li><b>Fintech &amp; payments</b> <span>— Viva.com, Plum (AI personal finance), Optasia (AI credit scoring at scale)</span></li>
-          <li><b>Biotech &amp; pharma</b> <span>— Intelligencia AI (clinical-trial prediction), Purposeful (AI drug discovery), IQVIA (Athens hub)</span></li>
-          <li><b>Defence &amp; robotics</b> <span>— Lambda Automata (autonomous systems &amp; computer vision)</span></li>
-          <li><b>Gaming &amp; betting</b> <span>— Kaizen Gaming (Stoiximan), Novibet (real-time ML, pricing, personalisation)</span></li>
+      <div class="eyebrow">05 · PRODUCT &amp; TECHNOLOGY COMPANIES</div>
+      <h1>AI-first and global teams</h1>
+      <p class="subtitle">AI as the product, or Greek teams in global companies.</p>
+      <div class="pcols">
+        <div class="ex"><h3>C · AI-first &amp; specialised</h3><ul class="co">
+          <li><b>Omilia</b> <span>— conversational AI</span></li>
+          <li><b>NIKI</b> <span>— AI &amp; engineering</span></li>
+          <li><b>XM</b> <span>— trading technology</span></li>
+          <li><b>Persado</b> <span>— GenAI for marketing</span></li>
+          <li><b>Apifon</b> <span>— marketing automation</span></li>
+          <li><b>Useberry</b> <span>— user research</span></li>
+          <li><b>Intelligent Machines</b> <span>— business automation</span></li>
+          <li><b>VesselBot</b> <span>— maritime logistics</span></li>
+          <li><b>Navarino</b> <span>— maritime technology</span></li>
+          <li><b>Tekmon</b> <span>— industrial data</span></li>
+          <li><b>StreamOwl</b> <span>— data solutions</span></li>
+          <li><b>Synthetica</b> <span>— data &amp; AI</span></li>
+          <li><b>Causaly</b> <span>— biomedical AI</span></li>
+        </ul></div>
+        <div class="ex"><h3>D · International tech, Greek engineering</h3><ul class="co co1">
+          <li><b>Qualcomm</b> <span>— embedded AI</span></li>
+          <li><b>Pfizer</b> <span>— digital health</span></li>
+          <li><b>Nokia</b> <span>— networks</span></li>
+          <li><b>Samsung</b> <span>— R&amp;D</span></li>
+          <li><b>Elastic</b> <span>— search</span></li>
+          <li><b>IQVIA</b> <span>— healthcare data</span></li>
+          <li><b>Circana</b> <span>— retail analytics</span></li>
+          <li><b>Accenture</b> <span>— engineering projects</span></li>
+          <li><b>Satalia</b> <span>— optimisation</span></li>
         </ul></div>
       </div>
-      <div class="tag">TECHNICAL SKILL × DOMAIN KNOWLEDGE</div>
+      <div class="tag">BEST FIT: PRODUCTION ML + ENGINEERING</div>
       <div class="foot"><span>AUEB · MSc Data Science · <a href="https://stamtron.github.io">stamtron.github.io</a></span><span>07 / 10</span></div>
     </section>
     <section class="slide dense" data-index="7">
+      <div class="eyebrow">06 · DOMAIN-SPECIFIC INDUSTRIES</div>
+      <h1>Domain knowledge × data</h1>
+      <p class="subtitle">Specialist products or in-house teams: industry knowledge becomes part of your value.</p>
+      <table class="itab">
+        <thead><tr><th>Industry</th><th>Greek examples</th><th>Typical problems</th></tr></thead>
+        <tbody>
+          <tr><td>Maritime</td><td>DeepSea · METIS · Signal Ocean · Harbor Lab · Danaos · Costamare</td><td>voyage &amp; fuel optimisation, maintenance</td></tr>
+          <tr><td>Banking &amp; fintech</td><td>Eurobank · NBG · Alpha Bank · Piraeus · Cepal · Optasia</td><td>credit risk, fraud</td></tr>
+          <tr><td>Telecoms</td><td>Cosmote · Vodafone · Nova</td><td>churn, segmentation, network analytics</td></tr>
+          <tr><td>Energy</td><td>PPC · Metlen · Motor Oil · HELLENiQ ENERGY</td><td>demand forecasting, optimisation</td></tr>
+          <tr><td>Retail</td><td>AB Vassilopoulos · METRO · Kotsovolos · Jumbo</td><td>demand, pricing, inventory</td></tr>
+          <tr><td>Transport</td><td>Aegean · GEK TERNA · Hellenic Train</td><td>revenue management, maintenance</td></tr>
+          <tr><td>Gaming</td><td>OPAP · Kaizen Gaming · Novibet</td><td>customer analytics, risk, pricing</td></tr>
+          <tr><td>Health &amp; pharma</td><td>Pfizer · IQVIA · Roche · Novartis · Intelligencia AI · Purposeful</td><td>clinical data, biostatistics, drug discovery</td></tr>
+          <tr><td>Insurance &amp; travel</td><td>Munich Re HealthTech · Hellas Direct · Etraveli</td><td>claims, fraud, pricing</td></tr>
+          <tr><td>Defence &amp; robotics</td><td>Lambda Automata</td><td>autonomous systems, vision</td></tr>
+        </tbody>
+      </table>
+      <div class="tag">TECHNICAL SKILL × DOMAIN KNOWLEDGE</div>
+      <div class="foot"><span>AUEB · MSc Data Science · <a href="https://stamtron.github.io">stamtron.github.io</a></span><span>08 / 10</span></div>
+    </section>
+    <section class="slide dense" data-index="8">
       <div class="eyebrow">07 · ENTREPRENEURSHIP</div>
       <h1>Build your own thing</h1>
-      <p class="subtitle">A difficult path — but a real option, and it has been done from Greece.</p>
+      <p class="subtitle">Hard, but a real option.</p>
       <div class="cols">
-        <ul><li>Start with a painful problem, not a technology looking for a problem.</li><li>Validate demand → first customer → narrow MVP → measure usage → iterate.</li><li>Beyond engineering: sales, distribution, pricing, finance, hiring and resilience.</li><li>Routes: technical co-founder, bootstrapped SaaS, consultancy turned product, research spinout.</li></ul>
+        <ul><li>Start with a painful problem, not a technology.</li><li>Validate → first customer → narrow MVP → iterate.</li><li>Beyond engineering: sales, pricing, hiring.</li></ul>
         <div class="ex"><h3>Greek deep-tech exits</h3><ul>
-          <li><b>Accusonus</b> <span>— audio AI, University of Patras roots; acquired by Meta</span></li>
-          <li><b>Augmenta</b> <span>— agri-tech computer vision from Volos; acquired by CNH Industrial</span></li>
-          <li><b>InAccel</b> <span>— hardware acceleration for ML (Athens); acquired by Intel</span></li>
+          <li><b>Accusonus</b> <span>— audio AI → Meta</span></li>
+          <li><b>Augmenta</b> <span>— agri-tech vision → CNH Industrial</span></li>
+          <li><b>InAccel</b> <span>— ML acceleration → Intel</span></li>
         </ul></div>
       </div>
       <div class="tag">THE HARDEST PART IS OFTEN DISTRIBUTION</div>
-      <div class="foot"><span>AUEB · MSc Data Science · <a href="https://stamtron.github.io">stamtron.github.io</a></span><span>08 / 10</span></div>
-    </section>
-    <section class="slide " data-index="8">
-      <div class="eyebrow">08 · CHOOSING A DIRECTION</div>
-      <h1>Choose your trade-offs</h1>
-      <p class="subtitle">There is no universally best first job.</p>
-      <ul><li>Do you want depth or breadth?</li><li>Do you prefer a defined role or ambiguity?</li><li>Do you want to work on one product or many client problems?</li><li>Do you enjoy research, implementation, communication, or commercial ownership?</li><li>Look for manager quality, mentorship, production exposure and learning — not only title.</li></ul>
-      <div class="tag">OPTIMISE FOR THE NEXT 2–3 YEARS OF LEARNING</div>
       <div class="foot"><span>AUEB · MSc Data Science · <a href="https://stamtron.github.io">stamtron.github.io</a></span><span>09 / 10</span></div>
     </section>
     <section class="slide " data-index="9">
-      <div class="eyebrow">SOURCES · STARTING POINTS</div>
-      <h1>Explore the ecosystem</h1>
-      <p class="subtitle">Examples and vacancy evidence checked in November 2026.</p>
-      <ul><li>FORTH / ICS jobs: ics.forth.gr/jobs</li><li>EY AI Consultant: careers.ey.com</li><li>Accenture Greece careers: accenture.com/gr-en/careers/jobsearch</li><li>Elevate Greece startup registry: registry.elevategreece.gov.gr</li><li>DeepSea: deepsea.ai · METIS: metis.tech · Signal Ocean: signalocean.com</li><li>Omilia: omilia.com</li><li>Next: Deck 2 · seeing with vectors (vsim_interview_example.html)</li><li>Slides, code and contact: <a href="https://stamtron.github.io">stamtron.github.io</a></li></ul>
-      <div class="tag">COMPANY EXAMPLES ARE ILLUSTRATIVE, NOT ENDORSEMENTS</div>
+      <div class="eyebrow">08 · CHOOSING A DIRECTION</div>
+      <h1>Choose your trade-offs</h1>
+      <p class="subtitle">There is no universally best first job.</p>
+      <ul><li>Depth or breadth?</li><li>Defined role or ambiguity?</li><li>One product or many client problems?</li><li>Research, implementation, communication or commercial ownership?</li><li>Judge the team, not the title: manager, mentorship, production exposure.</li><li>Next → Deck 2: seeing with vectors</li></ul>
+      <div class="tag">OPTIMISE FOR THE NEXT 2–3 YEARS OF LEARNING</div>
       <div class="foot"><span>AUEB · MSc Data Science · <a href="https://stamtron.github.io">stamtron.github.io</a></span><span>10 / 10</span></div>
     </section></main>
 <script>
