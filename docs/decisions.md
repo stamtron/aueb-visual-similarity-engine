@@ -13,7 +13,7 @@ built.
 | a bannered stranger beats the real match | 10% of queries | 0% |
 | "same photo" recall (original catalogue) | 0.44 | 0.85 |
 | zero-shot tags (explanations, cluster names) | yes | no |
-| embed time, 998 images, CPU | 8 s | 13 s |
+| embed time, 998 images, CPU | 13 s | 14 s |
 
 **Chosen:** CLIP as the default, because one model gives us embeddings *and* text-based
 tags, which the brief asks for ("explain the result", "name the cluster").
@@ -38,7 +38,7 @@ pulls in EasyOCR and OpenCV, and stops two of the three OOD probes being flagged
 ## Search: brute-force cosine, no vector database
 
 A matrix–vector product over a few thousand 512-d vectors takes microseconds (we measured
-8–21 µs over 998 vectors). An ANN index (FAISS, HNSW) or a vector DB would add a dependency, a build step
+7–21 µs over 998 vectors across runs). An ANN index (FAISS, HNSW) or a vector DB would add a dependency, a build step
 and approximate results, for no measurable gain at this size.
 
 **When we would change it:** above roughly 1 M vectors, or with a latency budget per

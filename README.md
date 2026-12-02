@@ -262,9 +262,9 @@ measure fixes on 998 H&M photos, against the catalogue labels (CPU):
 
 | configuration | a bannered stranger beats the real match | same product type in top 5 | time to embed the folder |
 |---|---|---|---|
-| CLIP (baseline) | 10% of queries | 0.55 | 8 s |
-| CLIP + text masking (OCR + inpainting) | 4% | 0.55 | 110 s (~13× slower) |
-| DINOv2 (image-only, self-supervised) | **0%** | **0.62** | 13 s |
+| CLIP (baseline) | 10% of queries | 0.55 | 13 s |
+| CLIP + text masking (OCR + inpainting) | 4% | 0.55 | 117 s (~9× slower) |
+| DINOv2 (image-only, self-supervised) | **0%** | **0.62** | 14 s |
 
 Masking also stops the engine from flagging some junk inputs: blank-after-inpainting
 looks like a white studio shot. CLIP stays the default because its zero-shot tags power

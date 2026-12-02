@@ -46,8 +46,8 @@
         "flagged": true
       }
     },
-    "embed_s": 8.2,
-    "search_us": 10.9
+    "embed_s": 13.3,
+    "search_us": 10.1
   },
   {
     "config": "CLIP + text masking",
@@ -96,8 +96,8 @@
         "flagged": false
       }
     },
-    "embed_s": 109.7,
-    "search_us": 10.9
+    "embed_s": 116.5,
+    "search_us": 9.8
   },
   {
     "config": "DINOv2 S/14",
@@ -146,8 +146,8 @@
         "flagged": true
       }
     },
-    "embed_s": 13.3,
-    "search_us": 7.7
+    "embed_s": 14.4,
+    "search_us": 7.4
   },
   {
     "config": "DINOv2 + text masking",
@@ -196,7 +196,7 @@
         "flagged": false
       }
     },
-    "embed_s": 116.3,
-    "search_us": 7.4
+    "embed_s": 115.1,
+    "search_us": 6.5
   }
 ]

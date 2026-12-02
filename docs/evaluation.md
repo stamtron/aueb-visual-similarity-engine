@@ -78,10 +78,10 @@ At random, precision would be about 0.05 for both.
 
 | config | type P@5 | type P@10 | colour P@5 | colour P@10 | aug R@1 (mean) | banner R@1 | banner wins | OOD flagged | embed 998 imgs |
 |---|---|---|---|---|---|---|---|---|---|
-| CLIP ViT-B/32 | 0.55 | 0.52 | **0.22** | **0.19** | 0.89 | 0.90 | 0.10 | 3/3 | 8 s |
-| CLIP + text masking | 0.55 | 0.51 | 0.21 | 0.19 | 0.88 | 0.92 | 0.04 | 1/3 | 110 s |
-| DINOv2 S/14 | **0.62** | **0.59** | 0.15 | 0.14 | **0.98** | **1.00** | **0.00** | 3/3 | 13 s |
-| DINOv2 + text masking | 0.62 | 0.58 | 0.14 | 0.14 | 0.96 | 0.98 | 0.00 | 1/3 | 116 s |
+| CLIP ViT-B/32 | 0.55 | 0.52 | **0.22** | **0.19** | 0.89 | 0.90 | 0.10 | 3/3 | 13 s |
+| CLIP + text masking | 0.55 | 0.51 | 0.21 | 0.19 | 0.88 | 0.92 | 0.04 | 1/3 | 117 s |
+| DINOv2 S/14 | **0.62** | **0.59** | 0.15 | 0.14 | **0.98** | **1.00** | **0.00** | 3/3 | 14 s |
+| DINOv2 + text masking | 0.62 | 0.58 | 0.14 | 0.14 | 0.96 | 0.98 | 0.00 | 1/3 | 115 s |
 
 Augmentation recall@1 per transform:
 
@@ -90,8 +90,9 @@ Augmentation recall@1 per transform:
 | CLIP | 0.94 | 0.94 | 0.76 | 1.00 | 0.82 |
 | DINOv2 | 1.00 | 1.00 | 0.92 | 1.00 | 0.98 |
 
-Search latency was 8–21 µs per query in every configuration (brute-force cosine over
-998 vectors). SigLIP2 is in the script but needs the `transformers` package, so it was
+Search latency was 7–10 µs per query in every configuration (brute-force cosine over
+998 vectors). Timings move between runs on the same laptop (CLIP embedding took 8 s in
+an earlier run and 13 s in this one); the quality numbers did not change. SigLIP2 is in the script but needs the `transformers` package, so it was
 skipped in this run.
 
 ## 4. What we learned
@@ -103,7 +104,7 @@ zero, because the inpainted patch still differs from the original photo.
 
 **Text masking costs far more than it gives.**
 
-- Embedding is about **13× slower** (8 s → 110 s), and it needs a heavy optional
+- Embedding is about **9× slower** (13 s → 117 s), and it needs a heavy optional
   dependency.
 - On H&M there is no real overlay text, so precision does not move at all.
 - It breaks the out-of-distribution check. Once the text is inpainted, "black text on
