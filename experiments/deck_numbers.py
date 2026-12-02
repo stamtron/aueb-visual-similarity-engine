@@ -41,7 +41,7 @@ from vsim.images import list_images, load_image
 from vsim.search import build_index, search
 
 OUT = Path(__file__).parent / "results" / "deck_numbers.json"
-QUERY_ID = 611584005  # the query photo deck 2 shows (slides/figures/, with its top 3)
+QUERY_ID = 433444007  # the query photo deck 2 shows (slides/figures/, with its top 3)
 
 
 def search_example(folder: Path, k: int = 3) -> list[dict]:

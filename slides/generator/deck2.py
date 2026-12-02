@@ -27,10 +27,13 @@ from charts import (
 )
 from charts import DECK as R
 
+from vsim.llm import N_PER_CLUSTER
+from vsim.search import DEFAULT_NEAR_DUP as NEAR_DUP
+
 DECK = Path(__file__).parents[1] / "vsim_interview_example.html"
 FOOT = ("AUEB · MSc Data Science · seeing with vectors · "
         "<a href='https://stamtron.github.io'>stamtron.github.io</a>")
-PHOTO = ('<img src="figures/hm_611584005.jpg" alt="H&amp;M product photo {}">'
+PHOTO = ('<img src="figures/hm_433444007.jpg" alt="H&amp;M product photo {}">'
          .format(R["query_id"]))
 
 clip, dino = EVAL["CLIP ViT-B/32"], EVAL["DINOv2 S/14"]
@@ -94,7 +97,7 @@ S.append(("THE IDEA", "What is an embedding?",
  "<ul><li>Pixels are a poor way to compare: a darker photo has different pixels, same content."
  "</li><li>The model puts images where <b>distance means difference in meaning</b>.</li>"
  "<li>Similarity = <b>cosine</b> of the angle between two vectors.</li></ul></div>"
- + embedding_space("figures/hm_611584005.jpg") + "</div>",
+ + embedding_space("figures/hm_433444007.jpg") + "</div>",
  "ONE VECTOR PER IMAGE · CLOSE = SIMILAR", ""))
 
 # ----------------------------------------------------------------------------- search
@@ -118,8 +121,9 @@ ex = R["search_example"]
 
 
 def res_card(i, r):
-    shared = r["why"].split(";")[0]
-    why = shared.split("both: ", 1)[-1].split(", ") if "both:" in shared else [shared]
+    # explanation looks like "[near-duplicate (cosine x); ]both: a, b, c[; different ...]"
+    both = [p for p in r["why"].split("; ") if p.startswith("both: ")]
+    why = both[0][len("both: "):].split(", ") if both else [r["why"].split(";")[0]]
     return (f'<div class="card"><h3>#{i} · <span class="id">{r["id"]}</span></h3>'
             f'<img src="figures/hm_{r["id"]}.jpg" alt="H&amp;M result {r["id"]}">'
             f'<span class="sc">{r["score"]:.2f}</span>'
@@ -128,12 +132,11 @@ def res_card(i, r):
 
 
 S.append(("SEARCH", "A real search, end to end",
- f"Photo {R['query_id']} was left out of the index and used as the query: top 3 of {n_img - 1}.",
+ f"Query {R['query_id']}, held out of the index: top 3 of {n_img - 1} photos.",
  '<div class="res"><div class="card q"><h3>QUERY</h3>' + PHOTO
  + "</div>" + "".join(res_card(i + 1, r) for i, r in enumerate(ex)) + "</div>"
- '<p class="note" style="margin-top:14px">Score: calibrated cosine in [0, 1]. Reason: the zero-shot '
- "tags the query and the result share. Reasons also expose mistakes: the tagger calls this plain "
- "studio photo a “sale banner”, which is why result #2 “shares” one.</p>",
+ '<p class="note" style="margin-top:14px">Score: calibrated cosine in [0, 1]. Chips: tags query and '
+ f"result share. #1 is flagged near-duplicate (cosine &gt; {NEAR_DUP:.2f}).</p>",
  "SCORE + REASON, NOT JUST A LIST OF IDS", ""))
 
 bf = {r["n"]: r for r in R["brute_force"]}
@@ -174,7 +177,7 @@ S.append(("LABELLING", "Labels with no training",
  f'<div class="q">{PHOTO.replace("<img", "<img style=width:100%;background:#fff;border-radius:8px")}'
  f"</div>{zero_shot_bars()}</div>"
  f'<p class="note">CLIP’s top guess: “{zs["garment"][0][0]}” ({zs["garment"][0][1]:.2f}); '
- "a person would say top. "
+ f"“{zs['garment'][1][0]}” is a close second ({zs['garment'][1][1]:.2f}). "
  "Fast, local, free, but you supply the labels and it can be wrong.</p></div>"
  '<div class="card"><h3>VISION-LANGUAGE MODEL · GEMINI, GPT, CLAUDE, QWEN-VL</h3>'
  "<pre>prompt: “Describe this product. Reply as JSON\n"
@@ -184,37 +187,50 @@ S.append(("LABELLING", "Labels with no training",
  "and sometimes confidently wrong.</p></div></div>",
  "PROMPT INSTEAD OF TRAIN", ""))
 
+le = cl["lift_example"]
+(m_name, m_in, m_all), (l_name, l_in, l_all) = le["rows"]
 S.append(("LABELLING", "Let a model name the clusters",
- "Clusters are only useful once a person can read them.",
+ "k-means only returns cluster numbers (0, 1, 2 …). A person needs words.",
  '<div class="cols vis2"><div>' + lift_chart()
- + '<p class="note" style="margin-top:10px">Garments are named by <b>lift</b> = cluster average minus '
- "dataset average: what makes the cluster different, not what is common everywhere. Mean and "
- f"lift agree in {sum(a == b for _, a, b in cl['mean_vs_lift'])} of {cl['k']} clusters; "
- "this is the one where they do not.</p></div>"
- '<div><div class="flow"><span class="b">cluster</span><span class="a">→</span>'
- '<span class="b">8–10 sample photos</span><span class="a">→</span>'
- '<span class="b hi">LLM names it</span><span class="a">→</span>'
- '<span class="b hi">a person checks</span></div>'
- "<ul><li>vsim does the left side with CLIP tags, and the LLM version as an option.</li>"
- "<li>Always review a sample of the LLM’s names before you trust them.</li></ul></div></div>",
+ + '<p class="note" style="margin-top:10px">How to read it: CLIP gives every photo a probability '
+ f"for each garment word. Averaged over this cluster, <b>{m_name}</b> wins ({m_in:.2f} vs "
+ f"{l_in:.2f}). But {l_name} is {l_in / l_all:.1f}× more common here than in the whole "
+ f"dataset ({l_in:.2f} vs {l_all:.2f}), {m_name} only {m_in / m_all:.1f}×. "
+ f"<b>Lift</b> (cluster average minus dataset average) picks {l_name}: what makes this "
+ "cluster <i>different</i>. Mean and lift agree in "
+ f"{sum(a == b for _, a, b in cl['mean_vs_lift'])} of {cl['k']} clusters.</p></div>"
+ '<div><ol class="steps">'
+ "<li><b>Default, free:</b> name each cluster from the CLIP tags with the highest lift "
+ "(garment, colour, pattern). No extra model, no API key.</li>"
+ f"<li><b>Optional:</b> <code>vsim llm-labels</code> sends the {N_PER_CLUSTER} most typical "
+ "photos of each cluster (closest to its centre) to an LLM, which writes a short name.</li>"
+ "<li><b>Always:</b> a person looks at a few photos per cluster and checks the name. "
+ "Both methods can be confidently wrong.</li></ol>"
+ '<div class="flow"><span class="b">cluster</span><span class="a">→</span>'
+ f'<span class="b">{N_PER_CLUSTER} typical photos</span><span class="a">→</span>'
+ '<span class="b hi">name</span><span class="a">→</span>'
+ '<span class="b hi">a person checks</span></div></div></div>',
  "CLUSTER → SAMPLE → NAME → VERIFY", ""))
 
 # ----------------------------------------------------------------------------- experiments
 aug = clip["aug_recall@1"]
 S.append(("EXPERIMENTS", "How do we know it works?",
- f"No labels to train on, but we can still measure. Every number here is re-run on the {n_img} photos.",
+ "No labels, so build tests whose right answer we already know.",
  '<div class="big3">'
  f'<div class="card"><div class="n">{clip["precision"]["type@5"]:.2f}</div><h3>RELEVANCE</h3>'
- "<p>Of the top 5 results, the share that is the same product type (CLIP). "
- "Uses H&amp;M’s labels only to <i>score</i>.</p></div>"
+ "<p>Search with each photo. Of its top 5 results, what share is the same product type "
+ f"(e.g. T-shirt)? {clip['precision']['type@5']:.2f} ≈ "
+ f"{5 * clip['precision']['type@5']:.1f} of 5. H&amp;M’s labels are used only to "
+ "<i>grade</i>.</p></div>"
  f'<div class="card"><div class="n">{aug["mirror"]:.0%} · {aug["JPEG q10"]:.0%}</div>'
- "<h3>ROBUSTNESS</h3><p>Edit a photo (mirror, heavy JPEG): does search still find the original "
- "first?</p></div>"
+ "<h3>ROBUSTNESS</h3><p>Mirror a photo, or save it as a very low-quality JPEG, and search "
+ "with the copy. The right answer is the original: how often is it #1?</p></div>"
  f'<div class="card"><div class="n">{clip["banner_trap"]["banner_wins"]:.0%}</div>'
- "<h3>FAILURE HUNTING</h3><p>Add a SALE banner: how often does a stranger with the same banner win?"
- "</p></div></div>"
- '<p class="note" style="margin-top:18px">Code: <code>experiments/eval_search.py</code>, '
- "<code>experiments/deck_numbers.py</code> · results in <code>experiments/results/</code></p>",
+ "<h3>FAILURE HUNTING</h3><p>Put the same SALE banner on the query and on an unrelated "
+ "photo. How often does the stranger win? Lower is better.</p></div></div>"
+ '<p class="note" style="margin-top:18px">The trick: no one labelled “similar”, so we create '
+ "cases with a known answer (same type, edited copy, planted trap). Code: "
+ "<code>experiments/eval_search.py</code> · results in <code>experiments/results/</code></p>",
  "MEASURE ON YOUR OWN DATA", "section"))
 
 S.append(("EXPERIMENTS", "Which model?",
