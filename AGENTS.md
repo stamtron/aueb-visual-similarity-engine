@@ -104,7 +104,8 @@ These paths are gitignored. Keep it that way:
 Exceptions, both chosen by the maintainer because H&M Personalized Fashion Recommendations
 is a public Kaggle dataset:
 
-- `slides/figures/hm_611584005.jpg`, one downscaled H&M photo shown in deck 2;
+- `slides/figures/hm_611584005.jpg` (the query) and `hm_591718002.jpg`, `hm_852861001.jpg`,
+  `hm_708317002.jpg` (its top 3 results): four downscaled H&M photos shown in deck 2;
 - the outputs of `notebooks/*.ipynb`, whose figures show H&M photos.
 
 Do not add H&M images anywhere else, and never commit `data/` itself.

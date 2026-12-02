@@ -19,12 +19,10 @@ from charts import (
     banner_trap,
     cluster_map,
     embedding_space,
-    ivf_bars,
     ivf_diagram,
     k_stability,
     lift_chart,
     model_bars,
-    scaling_bars,
     zero_shot_bars,
 )
 from charts import DECK as R
@@ -80,32 +78,24 @@ S.append(("WHY", "Find and organise images",
  '<p class="note" style="margin-top:22px">Where this shows up</p>'
  + chips(["visual shopping (Google Lens)", "“more like this” rails", "duplicate and stolen photos",
           "trust &amp; safety", "catalogue taxonomy", "faster labelling", "data cleaning",
-          "defect inspection", "medical “similar cases”"]),
+          "defect inspection", "medical “similar cases”"])
+ + f'<div class="ex"><b>Our running example: {n_img} H&amp;M clothing photos</b> '
+ "(tops, dresses, trousers, underwear, shoes, bags, jewellery) from a public Kaggle dataset. "
+ "Every picture and number in this deck comes from them.</div>",
  "ONE IDEA BEHIND ALL THREE: EMBEDDINGS", ""))
 
 S.append(("THE IDEA", "What is an embedding?",
  "A list of numbers that describes an image. Similar images get nearby lists.",
- f'<div class="flow"><span class="b pic">{PHOTO}</span><span class="a">→</span>'
+ '<div class="cols vis emb"><div>'
+ f'<div class="flow big"><span class="b pic">{PHOTO}</span><span class="a">→</span>'
  '<span class="b hi">pretrained model</span><span class="a">→</span>'
  f'<span class="b">[{zs["embedding_head"][0]:.2f}, {zs["embedding_head"][1]:.2f}, …]<br>'
  f'{zs["dim"]} numbers</span><span class="a">→</span><span class="b">a point in space</span></div>'
- + VIS + "<ul><li>Pixels are a poor way to compare: a darker photo has different pixels, same content.</li>"
- "<li>The model puts images where <b>distance means difference in meaning</b>.</li>"
+ "<ul><li>Pixels are a poor way to compare: a darker photo has different pixels, same content."
+ "</li><li>The model puts images where <b>distance means difference in meaning</b>.</li>"
  "<li>Similarity = <b>cosine</b> of the angle between two vectors.</li></ul></div>"
- + embedding_space() + "</div>",
+ + embedding_space("figures/hm_611584005.jpg") + "</div>",
  "ONE VECTOR PER IMAGE · CLOSE = SIMILAR", ""))
-
-S.append(("THE IDEA", "Where embeddings come from",
- "You do not train these. You download a pretrained model and use its output.",
- "<table><tr><th>family</th><th>trained on</th><th>tends to capture</th></tr>"
- "<tr><td><b>CNNs</b> (ResNet, EfficientNet)</td><td>labelled ImageNet classes</td>"
- "<td>object category; the classic baseline</td></tr>"
- "<tr><td><b>CLIP / SigLIP</b></td><td>hundreds of millions of image–caption pairs</td>"
- "<td>things you can name in words: colour, style, even text in the image</td></tr>"
- "<tr><td><b>DINOv2 / DINOv3</b></td><td>images only, self-supervised</td>"
- "<td>shape and visual structure; strong for near-duplicates</td></tr></table>"
- '<p class="note">Which one is better for H&amp;M? That is an experiment, at the end of the deck.</p>',
- "PICK THE MODEL FOR THE SIMILARITY YOU NEED", ""))
 
 # ----------------------------------------------------------------------------- search
 S.append(("SEARCH", "How image search works",
@@ -130,14 +120,15 @@ ex = R["search_example"]
 def res_card(i, r):
     shared = r["why"].split(";")[0]
     why = shared.split("both: ", 1)[-1].split(", ") if "both:" in shared else [shared]
-    return (f'<div class="card"><h3>#{i}</h3><span class="id">{r["id"]}</span>'
+    return (f'<div class="card"><h3>#{i} · <span class="id">{r["id"]}</span></h3>'
+            f'<img src="figures/hm_{r["id"]}.jpg" alt="H&amp;M result {r["id"]}">'
             f'<span class="sc">{r["score"]:.2f}</span>'
             f'<span class="bar"><i style="width:{100 * r["score"]:.0f}%"></i></span>'
-            f'<span class="note">both:</span>{chips(why)}</div>')
+            f'{chips(why)}</div>')
 
 
 S.append(("SEARCH", "A real search, end to end",
- f"Photo {R['query_id']} was left out of the index, then used as the query. Top 3 of {n_img - 1}.",
+ f"Photo {R['query_id']} was left out of the index and used as the query: top 3 of {n_img - 1}.",
  '<div class="res"><div class="card q"><h3>QUERY</h3>' + PHOTO
  + "</div>" + "".join(res_card(i + 1, r) for i, r in enumerate(ex)) + "</div>"
  '<p class="note" style="margin-top:14px">Score: calibrated cosine in [0, 1]. Reason: the zero-shot '
@@ -146,15 +137,21 @@ S.append(("SEARCH", "A real search, end to end",
  "SCORE + REASON, NOT JUST A LIST OF IDS", ""))
 
 bf = {r["n"]: r for r in R["brute_force"]}
+ivf = R["ivf"]
+best = next(r for r in ivf["rows"] if r["recall@5"] >= 0.9)
 S.append(("SEARCH", "Why vector indexes are fast",
  "Brute force compares the query with every vector. FAISS-style indexes skip most of them.",
  '<div class="cols" style="grid-template-columns:1fr 1.45fr;gap:3%;align-items:center"><div><ul>'
  "<li><b>Brute force:</b> N × d multiply-adds per query. Exact; cost grows with N.</li>"
  "<li><b>IVF:</b> k-means cells; compare with the centres, then search only the nearest few.</li>"
- "<li><b>HNSW:</b> a neighbour graph; hop towards the query in ~log N steps.</li>"
- "<li><b>PQ:</b> compress each vector (2 KB → 64 bytes) so more fits in RAM.</li>"
- "<li>The price: a little <b>recall</b>.</li>"
- "</ul></div>" + ivf_diagram() + "</div>",
+ "<li><b>HNSW</b> (neighbour graph) and <b>PQ</b> (compressed vectors) are the other "
+ "two tricks. The price: a little <b>recall</b>.</li>"
+ "</ul></div>" + ivf_diagram() + "</div>"
+ f'<p class="note measured">Measured here: brute force takes {bf[1_000]["ms"] * 1000:.0f} µs '
+ f"for 1k vectors and {bf[1_000_000]['ms']:.0f} ms (and {bf[1_000_000]['mb'] / 1000:.0f} GB) "
+ f"for 1M, linear in N. On our {ivf['n']} photos, IVF looking in {best['nprobe']} of "
+ f"{ivf['nlist']} cells compares {best['share_compared']:.0%} of the vectors and keeps "
+ f"{best['recall@5']:.0%} of the true top 5.</p>",
  "FAISS · SCANN · VECTOR DBs (QDRANT, MILVUS, PGVECTOR) ALL BUILD ON THESE", ""))
 
 # ----------------------------------------------------------------------------- clustering
@@ -221,13 +218,20 @@ S.append(("EXPERIMENTS", "How do we know it works?",
  "MEASURE ON YOUR OWN DATA", "section"))
 
 S.append(("EXPERIMENTS", "Which model?",
- "Same photos, same search code, only the model changes.",
- VIS + f"<ul><li>DINOv2 finds the same <b>product type</b> more often "
+ "You do not train these: download a pretrained model. Then measure which one fits.",
+ "<table class=fam><tr><th>family</th><th>trained on</th><th>tends to capture</th></tr>"
+ "<tr><td><b>CNNs</b> (ResNet, EfficientNet)</td><td>labelled ImageNet classes</td>"
+ "<td>object category; the classic baseline</td></tr>"
+ "<tr><td><b>CLIP / SigLIP</b></td><td>hundreds of millions of image–caption pairs</td>"
+ "<td>things you can name in words: colour, style, even text in the image</td></tr>"
+ "<tr><td><b>DINOv2 / DINOv3</b></td><td>images only, self-supervised</td>"
+ "<td>shape and visual structure; strong for near-duplicates</td></tr></table>"
+ + VIS + f"<ul><li>DINOv2 finds the same <b>product type</b> more often "
  f"({dino['precision']['type@5']:.2f} vs {clip['precision']['type@5']:.2f}).</li>"
  f"<li>CLIP finds the same <b>colour</b> more often "
  f"({clip['precision']['colour@5']:.2f} vs {dino['precision']['colour@5']:.2f}).</li>"
- "<li>Neither is “better”. Which similarity you need is a product decision.</li>"
- "<li>vsim defaults to CLIP: it also gives the text tags for reasons and names.</li></ul></div>"
+ "<li>Neither is “better”: which similarity you need is a product decision. "
+ "vsim defaults to CLIP, which also gives text tags.</li></ul></div>"
  + model_bars() + "</div>",
  "THE MODEL DEFINES “SIMILAR”", ""))
 
@@ -242,23 +246,15 @@ S.append(("EXPERIMENTS", "The banner trap",
 
 S.append(("EXPERIMENTS", "How many clusters?",
  "There is no true K. vsim picks the K that random seeds agree on most.",
- VIS + "<ul><li>Run k-means with 5 seeds for each K and compare the results (ARI: 1 = identical).</li>"
- "<li>Take the smallest K above 0.8; if none reaches it, the most stable K.</li>"
+ VIS + "<ul><li>k-means starts from random centres. Run it 5 times with different random "
+ "starts (seeds): if the groups are real, every run finds the same ones.</li>"
+ "<li><b>ARI</b> scores how much two runs agree: for every pair of photos, do both runs "
+ "keep them together (or apart)? 1 = identical runs, 0 = no better than chance.</li>"
+ "<li>Among K with ARI ≥ 0.8, take the best silhouette; if none reaches 0.8, "
+ "take the most stable K.</li>"
  f"<li>Here: <b>K = {cl['k']}</b>. Real photos rarely form clean groups.</li></ul></div>"
  + k_stability() + "</div>",
  "STABLE BEATS “OPTIMAL”", ""))
-
-ivf = R["ivf"]
-best = next(r for r in ivf["rows"] if r["recall@5"] >= 0.9)
-S.append(("EXPERIMENTS", "When do you need an index?",
- "Measured on this laptop. Brute force grows linearly with the catalogue.",
- '<div class="cols vis2"><div>' + scaling_bars() + "</div><div>" + ivf_bars() + "</div></div>"
- f'<p class="note" style="margin-top:12px">At {ivf["n"]} images brute force is plenty. '
- f"IVF looking in {best['nprobe']} of {ivf['nlist']} cells compares "
- f"{best['share_compared']:.0%} of the vectors and keeps {best['recall@5']:.0%} of the true top 5. "
- f"At a million vectors, brute force takes {bf[1_000_000]['ms']:.0f} ms and "
- f"{bf[1_000_000]['mb'] / 1000:.0f} GB of RAM per copy: that is when an index pays off.</p>",
- "BRUTE FORCE FIRST, INDEX WHEN N DEMANDS IT", ""))
 
 # ----------------------------------------------------------------------------- close
 S.append(("TAKE-HOME", "What makes a good take-home",

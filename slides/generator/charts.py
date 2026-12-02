@@ -52,26 +52,40 @@ def _legend(items, x, y):
 
 
 # ----------------------------------------------------------------------------- the idea
-def embedding_space():
-    """Illustrative 2-D embedding space: three groups, and cosine as an angle."""
-    w, h, ox, oy = 460, 300, 60, 260
-    groups = [("dresses", C1, 150, 50, [(0, 0), (18, 12), (-10, 20), (12, -14), (28, 2), (-4, -10)]),
-              ("sneakers", C2, 330, 205, [(0, 0), (-16, 10), (12, 14), (-6, -14), (20, -4)]),
-              ("bags", C3, 300, 70, [(0, 0), (14, 14), (-12, 8), (6, -12)])]
+def embedding_space(photo: str | None = None):
+    """Illustrative 2-D embedding space: three groups, and cosine as an angle.
+
+    If `photo` (a path relative to the deck) is given, the real product photo sits in the
+    space as one of the points, so the step from image to point is visible.
+    """
+    w, h, ox, oy = 520, 330, 50, 290
+    groups = [("tops & t-shirts", C1, 170, 70,
+               [(0, 0), (22, 14), (-14, 24), (14, -18), (34, 2), (-6, -14)]),
+              ("sneakers", C2, 380, 235, [(0, 0), (-18, 12), (14, 16), (-8, -16), (22, -4)]),
+              ("bags", C3, 360, 80, [(0, 0), (16, 16), (-14, 10), (8, -14)])]
     b = [f'<line x1="{ox}" y1="{oy}" x2="{w - 20}" y2="{oy}" stroke="{GRID}" stroke-width="1"/>',
          f'<line x1="{ox}" y1="{oy}" x2="{ox}" y2="20" stroke="{GRID}" stroke-width="1"/>']
-    a, bb, s = (150, 50), (168, 62), (330, 205)
-    for (px, py), col in ((a, C1), (bb, C1), (s, C2)):
+    me, mate, s = (118, 130), (192, 84), (380, 235)  # the photo, a near neighbour, a sneaker
+    for (px, py), col in ((me, C1), (mate, C1), (s, C2)):
         b.append(f'<line x1="{ox}" y1="{oy}" x2="{px}" y2="{py}" stroke="{col}" '
                  f'stroke-width="2" stroke-dasharray="4 4" opacity=".75"/>')
-    b.append(_t(180, 150, "two dresses: small angle, cos ≈ 0.9", 12, MUTED))
-    b.append(_t(ox, oy + 20, "dress vs sneaker: large angle, cos ≈ 0.2", 12, MUTED))
+    b.append(_t(150, 200, "similar tops: small angle, cos ≈ 0.9", 13, MUTED))
+    b.append(_t(ox, oy + 22, "top vs sneaker: large angle, cos ≈ 0.2", 13, MUTED))
     for name, col, cx, cy, pts in groups:
         for dx, dy in pts:
-            b.append(f'<circle cx="{cx + dx}" cy="{cy + dy}" r="6" fill="{col}" '
+            b.append(f'<circle cx="{cx + dx}" cy="{cy + dy}" r="7" fill="{col}" '
                      f'stroke="{SURF}" stroke-width="2"><title>{name}</title></circle>')
-        b.append(_t(cx + 44, cy + 5, name, 14, INK, weight=600))
-    b.append(_t(ox, oy + 38, "illustration: 512 dimensions drawn as 2", 12, MUTED))
+        b.append(_t(cx + 48, cy + 5, name, 15, INK, weight=600))
+    if photo:
+        x, y, sz = me[0] - 36, me[1] - 36, 72
+        b.append(f'<rect x="{x - 3}" y="{y - 3}" width="{sz + 6}" height="{sz + 6}" rx="8" '
+                 f'fill="#fff" stroke="{C1}" stroke-width="3"/>'
+                 f'<image href="{photo}" x="{x}" y="{y}" width="{sz}" height="{sz}" '
+                 f'preserveAspectRatio="xMidYMid slice"><title>this photo</title></image>')
+        b.append(f'<text x="{me[0]}" y="{y + sz + 20}" font-size="13" font-weight="650" '
+                 f'fill="{C1}" text-anchor="middle" stroke="{SURF}" stroke-width="4" '
+                 'paint-order="stroke">this photo</text>')
+    b.append(_t(ox, oy + 40, "illustration: 512 dimensions drawn as 2", 12, MUTED))
     return _svg(w, h + 30, "".join(b), "Embedding space illustration")
 
 
@@ -219,8 +233,10 @@ def banner_cards():
     def card(x, label, shape, banner, edge):
         s = [f'<rect x="{x}" y="34" width="120" height="140" rx="10" fill="#f4f1ec" '
              f'stroke="{edge}" stroke-width="{3 if edge != GRID else 1}"/>']
-        if shape == "dress":
-            s.append(f'<path d="M{x + 48},56 h24 l6,22 -8,8 18,64 h-56 l18,-64 -8,-8z" fill="{C3}"/>')
+        if shape == "tshirt":
+            s.append(f'<path d="M{x + 50},58 L{x + 28},70 L{x + 35},88 L{x + 42},84 V140 '
+                     f'H{x + 78} V84 L{x + 85},88 L{x + 92},70 L{x + 70},58 '
+                     f'Q{x + 60},70 {x + 50},58 Z" fill="{C3}"/>')
         else:
             s.append(f'<rect x="{x + 32}" y="88" width="56" height="52" rx="6" fill="{C2}"/>'
                      f'<path d="M{x + 46},88 v-12 a14,14 0 0 1 28,0 v12" fill="none" '
@@ -230,8 +246,8 @@ def banner_cards():
                      + _t(x + 60, 162, "SALE −50%", 13, "#fff", "middle", 800))
         s.append(_t(x + 60, 196, label, 13, INK, "middle", 600))
         return "".join(s)
-    b = [card(16, "query", "dress", True, GRID),
-         card(176, "right answer", "dress", False, C1),
+    b = [card(16, "query", "tshirt", True, GRID),
+         card(176, "right answer", "tshirt", False, C1),
          card(336, "bannered stranger", "bag", True, RED),
          _t(236, 222, "same product", 12, C1, "middle"),
          _t(396, 222, "same text only", 12, RED, "middle"),
@@ -271,7 +287,7 @@ def k_stability():
     lo, hi = 0.4, 0.9
     X = lambda k: x0 + (x1 - x0) * (k - ks[0]) / (ks[-1] - ks[0])
     Y = lambda v: y0 - (y0 - y1) * (v - lo) / (hi - lo)
-    b = [_t(14, 24, "Do 5 random seeds give the same clusters? (ARI)", 13, INK, weight=600)]
+    b = [_t(14, 24, "Do 5 random seeds give the same clusters?", 13, INK, weight=600)]
     for v in (0.5, 0.6, 0.7, 0.8):
         b.append(f'<line x1="{x0}" y1="{Y(v)}" x2="{x1}" y2="{Y(v)}" stroke="{GRID}"/>')
         b.append(_t(x0 - 8, Y(v) + 4, f"{v:.1f}", 11, MUTED, "end"))
@@ -281,6 +297,9 @@ def k_stability():
     for k in ks:
         b.append(_t(X(k), y0 + 18, str(k), 11, MUTED, "middle"))
     b.append(_t((x0 + x1) / 2, y0 + 36, "number of clusters K", 12, MUTED, "middle"))
+    yl = (y0 + y1) / 2
+    b.append(f'<text x="14" y="{yl}" font-size="12" fill="{MUTED}" text-anchor="middle" '
+             f'transform="rotate(-90 14 {yl})">agreement between seeds (ARI)</text>')
     pts = " ".join(f"{X(k):.1f},{Y(v):.1f}" for k, v in zip(ks, ari))
     b.append(f'<polyline points="{pts}" fill="none" stroke="{C1}" stroke-width="2"/>')
     for k, v in zip(ks, ari):
@@ -293,39 +312,3 @@ def k_stability():
     return _svg(w, h + 20, "".join(b), "Cluster stability by K")
 
 
-def scaling_bars():
-    """Brute-force query time as N grows (synthetic 512-d vectors): linear in N."""
-    rows = DECK["brute_force"]
-    hi = max(r["ms"] for r in rows)
-    w, x0, x1 = 460, 110, 340
-    b = [_t(14, 24, "Brute force: one query, d = 512, laptop CPU", 13, INK, weight=600)]
-    y = 42
-    for r in rows:
-        n = f"{r['n']:,} vectors"
-        b.append(_t(x0 - 10, y + 17, n.replace(",000,000", "M").replace(",000 ", "k "), 13,
-                    INK, "end"))
-        b.append(_hbar(x0, y, max((x1 - x0) * r["ms"] / hi, 1.5), 24, C2, f"{n}: {r['ms']} ms"))
-        ms = f"{r['ms']:.2f} ms" if r["ms"] < 10 else f"{r['ms']:.0f} ms"
-        mem = f"{r['mb']:,} MB" if r["mb"] < 1000 else f"{r['mb'] / 1000:.0f} GB"
-        b.append(_t(x0 + max((x1 - x0) * r["ms"] / hi, 1.5) + 6, y + 17,
-                    f"{ms} · {mem}", 12, INK))
-        y += 32
-    return _svg(w, y + 6, "".join(b), "Brute-force query time by catalogue size")
-
-
-def ivf_bars():
-    """Our numpy IVF on the real embeddings: share of vectors compared vs top-5 recall."""
-    d = DECK["ivf"]
-    w, x0, x1 = 460, 110, 400
-    b = [_t(14, 24, f"IVF, {d['nlist']} cells, {d['n']} real CLIP vectors", 13, INK, weight=600),
-         _legend([("vectors compared", C2), ("true top 5 found", C1)], 14, 48)]
-    y = 62
-    for r in d["rows"]:
-        b.append(_t(x0 - 10, y + 22, f"look in {r['nprobe']} cell{'s' * (r['nprobe'] > 1)}", 13,
-                    INK, "end"))
-        for v, col in ((r["share_compared"], C2), (r["recall@5"], C1)):
-            b.append(_hbar(x0, y, (x1 - x0) * v, 16, col, f"{v:.0%}"))
-            b.append(_t(x0 + (x1 - x0) * v + 6, y + 13, f"{v:.0%}", 12, INK))
-            y += 18
-        y += 12
-    return _svg(w, y + 4, "".join(b), "IVF speed versus recall")
